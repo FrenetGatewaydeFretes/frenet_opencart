@@ -38,6 +38,21 @@ final class SplitterTest extends TestCase {
 		self::assertSame(40.0, $result->getServices()[0]->getPrice());
 	}
 
+	public function testQuotesACartOfExactlyThePackageLimitOnceWhenItsWeightsAddUpToABitMore(): void {
+		$client = new FakeClient([new Response(200, self::PACKAGE_1)]);
+		$items = array_map(static function (float $weight): Item {
+			return new Item($weight, 40.0, 30.0, 30.0, 1, 'SACO-' . $weight, 'Rações', 100 / 3);
+		}, [11.8, 8.9, 5.7, 3.6]);
+
+		$request = new Request('01310100', '20040020', 'BR', 400 / 3, '', $items, '3.0.5.1');
+
+		$result = $this->createSplitter($client)->quote($request);
+
+		self::assertCount(1, $client->requests);
+		self::assertSame(json_encode($request->toArray()), $client->requests[0]['body']);
+		self::assertSame(40.0, $result->getServices()[0]->getPrice());
+	}
+
 	public function testQuotesA45KgCartWholeAndInTwoPackagesAtTheSameTime(): void {
 		$client = new FakeClient([new Response(200, self::FULL), new Response(200, self::PACKAGE_1), new Response(200, self::PACKAGE_2)]);
 

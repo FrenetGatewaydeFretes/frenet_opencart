@@ -69,6 +69,10 @@ final class Splitter {
 			return $this->api->quote($request);
 		}
 
+		if (count($packages) < 2) {
+			return $this->api->quote($request);
+		}
+
 		$requests = [Matcher::FULL => $request];
 
 		foreach ($packages as $index => $items) {
