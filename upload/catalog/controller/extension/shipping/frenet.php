@@ -74,7 +74,7 @@ class ControllerExtensionShippingFrenet extends Controller {
 		$config = new FrenetConfig($this->config);
 
 		if (!$this->isSimulatorAvailable($config)) {
-			$this->respond(['error' => ['warning' => $this->language->get('error_simulator_disabled')]]);
+			$this->respond(['disabled' => true, 'error' => ['warning' => $this->language->get('error_simulator_disabled')]]);
 
 			return;
 		}

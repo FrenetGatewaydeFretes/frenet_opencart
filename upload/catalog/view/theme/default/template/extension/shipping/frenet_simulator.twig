@@ -50,6 +50,11 @@ $('#button-frenet-simulator').on('click', function() {
 	var unavailable = {error: {warning: simulator.data('error')}};
 
 	var show = function(json) {
+		if (json['disabled']) {
+			simulator.children('label, .input-group').remove();
+			simulator.data('next', null);
+		}
+
 		if (json['error']) {
 			if (json['error']['warning']) {
 				result.append($('<div class="alert alert-danger"></div>').text(json['error']['warning']));
