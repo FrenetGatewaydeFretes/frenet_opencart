@@ -10,6 +10,7 @@ const INSTALLER_ATTEMPTS = 3;
 const INSTALLER_BUSY = /wait a few seconds/i;
 const INSTALLER_BUSY_WAIT = 6000;
 const ADDRESS = { address: 'Avenida Rio Branco, 1', city: 'Rio de Janeiro', postcode: '20040-020', zone: 'Rio de Janeiro' };
+const SIMULATOR_OFF = 'Shipping estimates aren\'t available on this page. You\'ll see the delivery options in the cart.';
 
 const login = async (page) => {
 	await page.goto('admin/', { waitUntil: 'networkidle' });
@@ -80,6 +81,26 @@ const simulate = async (page) => {
 	await expect(rows).toHaveCount(2);
 	await expect(rows.nth(0)).toContainText('PAC');
 	await expect(rows.nth(1)).toContainText('SEDEX');
+};
+
+const turnOffSimulator = async (page, token, testInfo) => {
+	const shop = await page.context().newPage();
+
+	await shop.goto(`index.php?route=product/product&product_id=${PRODUCT_ID}`, { waitUntil: 'networkidle' });
+	await expect(shop.locator('#input-frenet-postcode')).toBeVisible();
+	await page.goto(`admin/index.php?route=extension/shipping/frenet&user_token=${token}`, { waitUntil: 'networkidle' });
+	await page.selectOption('#input-simulator', '0');
+	await Promise.all([page.waitForURL(/marketplace\/extension/), page.click('button[form=form-shipping]')]);
+	await expect(page.locator('.alert-success')).toBeVisible();
+	await shop.fill('#input-frenet-postcode', ADDRESS.postcode);
+	await shop.click('#button-frenet-simulator');
+	await expect(shop.locator('#frenet-simulator-result .alert')).toHaveText(SIMULATOR_OFF);
+	await expect(shop.locator('#input-frenet-postcode')).toHaveCount(0);
+	await expect(shop.locator('#button-frenet-simulator')).toHaveCount(0);
+	await shop.screenshot({ path: testInfo.outputPath('simulator-off.png'), fullPage: true });
+	await shop.reload({ waitUntil: 'networkidle' });
+	await expect(shop.locator('#frenet-simulator')).toHaveCount(0);
+	await shop.close();
 };
 
 const order = async (page, testInfo) => {
@@ -165,6 +186,7 @@ test('installs the package, quotes on the product page and at checkout, and plac
 		title = await order(page, testInfo);
 	});
 	await test.step('The order keeps the Frenet shipping', () => checkOrder(page, token, title, testInfo));
+	await test.step('A product page opened before the simulator is turned off hides it with a message for the buyer', () => turnOffSimulator(page, token, testInfo));
 
 	expect(errors).toEqual([]);
 });
