@@ -16,4 +16,4 @@ $_['error_simulator_option']         = 'Choose %s to estimate the shipping.';
 $_['error_simulator_minimum']        = 'The minimum quantity of this product is %s.';
 $_['error_simulator_product']        = 'The shipping of this product cannot be estimated.';
 $_['error_simulator_limit']          = 'Too many shipping estimates in a short time. Wait a minute and try again.';
-$_['error_simulator_disabled']       = 'The shipping estimate is turned off.';
+$_['error_simulator_disabled']       = 'Shipping estimates aren\'t available on this page. You\'ll see the delivery options in the cart.';
