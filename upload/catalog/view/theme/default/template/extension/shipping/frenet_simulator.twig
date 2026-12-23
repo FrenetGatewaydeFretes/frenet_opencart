@@ -51,8 +51,9 @@ $('#button-frenet-simulator').on('click', function() {
 
 	var show = function(json) {
 		if (json['disabled']) {
-			simulator.children('label, .input-group').remove();
-			simulator.data('next', null);
+			simulator.remove();
+
+			return;
 		}
 
 		if (json['error']) {

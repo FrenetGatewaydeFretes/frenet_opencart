@@ -18,6 +18,7 @@ $_['text_adjusted_min']     = '%s only accepts whole numbers from 0: %d used.';
 $_['text_package_over_correios'] = 'The maximum package weight is over %s kg, the Correios limit: heavier packages get no PAC or SEDEX.';
 $_['text_total_installed']  = 'The fee of carts without shipping was installed in Extensions > Extensions, type Order Totals, as Frenet - virtual products fee.';
 $_['text_geo_zone_missing']  = 'The geo zone chosen for Frenet was deleted, so Frenet shipping is offered to no address. Choose another geo zone and save.';
+$_['text_simulator_off']    = 'With the simulator disabled, the product page doesn\'t estimate shipping and shows nothing to the buyer. Shipping is still quoted in the cart and at checkout.';
 $_['text_virtual_payment']  = 'Orders with only virtual products cannot be placed: no enabled payment method accepts them%s. Enable one in Extensions > Extensions > Payments.';
 $_['text_virtual_payment_enabled'] = ' (enabled: %s)';
 

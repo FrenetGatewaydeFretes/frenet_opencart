@@ -10,7 +10,7 @@ const INSTALLER_ATTEMPTS = 3;
 const INSTALLER_BUSY = /wait a few seconds/i;
 const INSTALLER_BUSY_WAIT = 6000;
 const ADDRESS = { address: 'Avenida Rio Branco, 1', city: 'Rio de Janeiro', postcode: '20040-020', zone: 'Rio de Janeiro' };
-const SIMULATOR_OFF = 'Shipping estimates aren\'t available on this page. You\'ll see the delivery options in the cart.';
+const SIMULATOR_OFF = 'With the simulator disabled, the product page doesn\'t estimate shipping and shows nothing to the buyer. Shipping is still quoted in the cart and at checkout.';
 
 const login = async (page) => {
 	await page.goto('admin/', { waitUntil: 'networkidle' });
@@ -89,14 +89,25 @@ const turnOffSimulator = async (page, token, testInfo) => {
 	await shop.goto(`index.php?route=product/product&product_id=${PRODUCT_ID}`, { waitUntil: 'networkidle' });
 	await expect(shop.locator('#input-frenet-postcode')).toBeVisible();
 	await page.goto(`admin/index.php?route=extension/shipping/frenet&user_token=${token}`, { waitUntil: 'networkidle' });
+	await expect(page.locator('#frenet-simulator-off')).toBeHidden();
+	await page.selectOption('#input-simulator', '0');
+	await expect(page.locator('#frenet-simulator-off')).toBeVisible();
+	await expect(page.locator('#frenet-simulator-off')).toContainText(SIMULATOR_OFF);
+	await page.selectOption('#input-simulator', '1');
+	await expect(page.locator('#frenet-simulator-off')).toBeHidden();
 	await page.selectOption('#input-simulator', '0');
 	await Promise.all([page.waitForURL(/marketplace\/extension/), page.click('button[form=form-shipping]')]);
 	await expect(page.locator('.alert-success')).toBeVisible();
+	await page.goto(`admin/index.php?route=extension/shipping/frenet&user_token=${token}`, { waitUntil: 'networkidle' });
+	await expect(page.locator('#frenet-simulator-off')).toBeVisible();
+	await page.screenshot({ path: testInfo.outputPath('simulator-off-settings.png'), fullPage: true });
 	await shop.fill('#input-frenet-postcode', ADDRESS.postcode);
+
+	const answered = shop.waitForResponse((response) => response.url().includes('extension/shipping/frenet/quote'));
+
 	await shop.click('#button-frenet-simulator');
-	await expect(shop.locator('#frenet-simulator-result .alert')).toHaveText(SIMULATOR_OFF);
-	await expect(shop.locator('#input-frenet-postcode')).toHaveCount(0);
-	await expect(shop.locator('#button-frenet-simulator')).toHaveCount(0);
+	expect(await (await answered).json()).toEqual({ disabled: true });
+	await expect(shop.locator('#frenet-simulator')).toHaveCount(0);
 	await shop.screenshot({ path: testInfo.outputPath('simulator-off.png'), fullPage: true });
 	await shop.reload({ waitUntil: 'networkidle' });
 	await expect(shop.locator('#frenet-simulator')).toHaveCount(0);
@@ -186,7 +197,7 @@ test('installs the package, quotes on the product page and at checkout, and plac
 		title = await order(page, testInfo);
 	});
 	await test.step('The order keeps the Frenet shipping', () => checkOrder(page, token, title, testInfo));
-	await test.step('A product page opened before the simulator is turned off hides it with a message for the buyer', () => turnOffSimulator(page, token, testInfo));
+	await test.step('Turning the simulator off warns in the settings and hides it, with no message, from a product page already open', () => turnOffSimulator(page, token, testInfo));
 
 	expect(errors).toEqual([]);
 });

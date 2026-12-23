@@ -178,6 +178,7 @@
                 <option value="0" selected="selected">{{ text_disabled }}</option>
                 {% endif %}
               </select>
+              <div class="alert alert-info{% if shipping_frenet_simulator %} hidden{% endif %}" id="frenet-simulator-off" style="margin: 10px 0 0;"><i class="fa fa-info-circle"></i> {{ text_simulator_off }}</div>
             </div>
           </div>
           <div class="form-group">
@@ -281,6 +282,10 @@
   </div>
 </div>
 <script type="text/javascript"><!--
+$('#input-simulator').on('change', function() {
+	$('#frenet-simulator-off').toggleClass('hidden', $(this).val() != '0');
+});
+
 $('#input-simulator-limit').on('input', function() {
 	var input = $(this);
 	var invalid = this.validity.rangeUnderflow || this.validity.stepMismatch || this.validity.badInput;
