@@ -114,7 +114,7 @@ Regras da taxa:
 * A **Região geográfica** da Frenet vale também para a taxa. No carrinho só com produtos sem envio, que não tem endereço de entrega, vale o endereço de pagamento; antes de o comprador informá-lo, vale o endereço da loja.
 * Um cupom com frete grátis também tira a taxa: no carrinho misto, o cupom desconta o frete Frenet com a taxa; no carrinho só com produtos sem envio, a linha da taxa não aparece.
 * O simulador da página do produto não soma a taxa: ele calcula o frete do produto da página, que tem envio.
-* O pedido só com produtos sem envio precisa de uma forma de pagamento que não dependa da entrega. No OpenCart, o **Pagamento na entrega** só aparece quando o carrinho tem produto com envio, e o **Pagamento grátis** só quando o total é zero, o que a taxa impede. Se essas forem as únicas formas de pagamento ativas, o comprador não consegue finalizar o pedido, e a configuração da Frenet e a página da taxa mostram um aviso. Veja [Problemas comuns](#problemas-comuns).
+* O pedido só com produtos virtuais precisa de uma forma de pagamento que não dependa da entrega: o **Pagamento na entrega** exige produto físico, e o **Pagamento grátis**, total zero. Sem outra forma de pagamento ativa, a configuração da Frenet e a página da taxa mostram um aviso. Veja [Problemas comuns](#problemas-comuns).
 
 Problemas comuns
 ------------------------
@@ -141,7 +141,7 @@ Problemas comuns
 5. O endereço de pagamento está na **Região geográfica** da Frenet?
 6. O comprador usou um cupom com frete grátis? Ele tira a taxa também.
 
-**O pedido só com produtos sem envio não tem forma de pagamento.** O checkout mostra "Não há opções de pagamento disponíveis" e, ao continuar, "Selecione o pagamento que deseja utilizar". Nesse pedido o OpenCart pula a etapa de frete, e as formas de pagamento que dependem da entrega não aparecem: o **Pagamento na entrega** só aparece quando o carrinho tem produto com envio, e o **Pagamento grátis** só quando o total é zero (com a taxa de produtos virtuais, o total passa de zero). Ative uma forma de pagamento que não dependa da entrega, como **Depósito bancário**, Pix, boleto ou cartão, em **Extensões → Extensões**, no tipo **Pagamentos**. Isso acontece com ou sem a Frenet; com a taxa ligada, a configuração da Frenet avisa e lista as formas de pagamento ativas. Se a forma de pagamento já está ativa e mesmo assim não aparece, confira nela o **Total mínimo** e a **Região geográfica**: o aviso da Frenet não confere esses limites, que dependem do valor do pedido e do endereço do comprador.
+**O pedido só com produtos virtuais não tem forma de pagamento.** O checkout mostra "Não há opções de pagamento disponíveis" e, ao continuar, "Selecione o pagamento que deseja utilizar". O **Pagamento na entrega** só aparece com produto físico no carrinho, e o **Pagamento grátis** só com total zero. Ative outra forma de pagamento, como **Depósito bancário**, Pix, boleto ou cartão, em **Extensões → Extensões**, no tipo **Pagamentos**. Se ela já está ativa e não aparece, confira o **Total mínimo** e a **Região geográfica** dela.
 
 **Os Correios não aparecem num carrinho pesado.** Ligue a **Divisão em pacotes**. Com ela ligada, confira no `frenet.log` se o carrinho foi cotado inteiro porque um produto pesa mais que o pacote, e confira o peso dos produtos.
 
