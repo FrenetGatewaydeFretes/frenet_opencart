@@ -60,7 +60,7 @@ Configuração
 | Peso máximo por pacote | Peso de cada pacote na divisão. Padrão: 30 kg, o limite dos Correios. Acima disso, os pacotes mais pesados ficam sem PAC e SEDEX, e o admin avisa ao salvar. |
 | Quantidade máxima por linha | Maior quantidade de um produto do carrinho considerada na cotação, um limite de segurança da divisão em pacotes. Uma quantidade maior é cotada com este valor, e o simulador da página do produto recusa. Padrão: 5000. |
 | Tempo limite e Tentativas | Quanto cada cotação espera a Frenet responder (2 a 10 s) e quantas vezes tenta (1 a 3). |
-| Simulador na página do produto | Liga e desliga o campo **Calcule o frete** na página do produto. Vem ligado. |
+| Simulador na página do produto | Liga e desliga o campo **Calcule o frete** na página do produto. Vem ligado. Desabilitado, a página do produto não cota fretes nem mostra nada ao cliente. |
 | Limite de simulações por IP | Quantas simulações cada visitante pode fazer por minuto. Padrão: 60. Use 0 para não limitar. Com a divisão em pacotes, uma simulação dividida conta uma vez por cotação enviada à Frenet. |
 | Taxa de produtos virtuais | Liga e desliga a taxa cobrada nos pedidos com produtos sem envio. Vem desligada. Veja [Taxa de produtos virtuais](#taxa-de-produtos-virtuais). |
 | Valor da taxa | Valor fixo cobrado uma vez por pedido, na moeda padrão da loja, como `4,90`. Precisa ser maior que zero; pode ficar em branco com a taxa desligada. |
