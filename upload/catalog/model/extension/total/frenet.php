@@ -6,16 +6,12 @@ use Frenet\VirtualFee;
 
 class ModelExtensionTotalFrenet extends Model {
 	/**
-	 * Adds the virtual products fee to a cart without shipped products, which the core sends to checkout without the shipping step.
+	 * Adds the virtual products fee in a line of its own, which a free shipping coupon does not discount as it discounts the shipping.
 	 *
 	 * @param array<string, mixed> $total
 	 * @return void
 	 */
 	public function getTotal(array $total): void {
-		if ($this->cart->hasShipping()) {
-			return;
-		}
-
 		$config = new FrenetConfig($this->config);
 
 		if (!$config->isEnabled()) {
@@ -23,9 +19,9 @@ class ModelExtensionTotalFrenet extends Model {
 		}
 
 		$virtual_fee = new VirtualFee($config);
-		$fee = $virtual_fee->getAmount($this->cart->getProducts());
+		$fee = $virtual_fee->getAmount($this->cart->getProducts(), $this->session->data['shipping_method'] ?? null);
 
-		if ($fee <= 0 || !$this->inGeoZone($config->getGeoZoneId()) || $this->hasFreeShippingCoupon()) {
+		if ($fee <= 0 || (!$this->cart->hasShipping() && !$this->inGeoZone($config->getGeoZoneId()))) {
 			return;
 		}
 
@@ -113,22 +109,7 @@ class ModelExtensionTotalFrenet extends Model {
 	}
 
 	/**
-	 * Whether the coupon of the session gives free shipping, which waives the fee as it waives the Frenet rate that carries it.
-	 *
-	 * @return bool
-	 */
-	private function hasFreeShippingCoupon(): bool {
-		if (empty($this->session->data['coupon']) || !$this->config->get('total_coupon_status')) {
-			return false;
-		}
-
-		$this->load->model('extension/total/coupon');
-
-		return !empty($this->model_extension_total_coupon->getCoupon($this->session->data['coupon'])['shipping']);
-	}
-
-	/**
-	 * Whether the payment address, or the store address before the buyer gives one, is in the Frenet geo zone.
+	 * Whether the payment address of a cart without shipping, or the store address before the buyer gives one, is in the Frenet geo zone.
 	 *
 	 * @param int $geo_zone_id
 	 * @return bool

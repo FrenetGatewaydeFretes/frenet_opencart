@@ -33,7 +33,7 @@ O módulo foi reescrito para voltar a cotar. A Frenet desativou o webservice com
 ### Recursos novos
 
 - **Simulador de frete na página do produto**, ligado por padrão, com limite de simulações por IP. Desligado, não aparece para o comprador, e a configuração avisa que a página do produto não cota fretes.
-- **Taxa de produtos virtuais**, desligada por padrão: cobra uma taxa fixa por pedido quando o carrinho tem produto sem envio. O admin avisa quando nenhuma forma de pagamento ativa aceita pedido só com produtos virtuais, como na loja que só tem o Pagamento na entrega. Em qualquer posição da taxa nos totais, as linhas Total e de impostos a incluem.
+- **Taxa de produtos virtuais**, desligada por padrão: cobra uma taxa fixa por pedido quando o carrinho tem produto sem envio. A taxa aparece numa linha própria dos totais, e um cupom com frete grátis desconta só o frete, não a taxa. O admin avisa quando nenhuma forma de pagamento ativa aceita pedido só com produtos virtuais, como na loja que só tem o Pagamento na entrega. Em qualquer posição da taxa nos totais, as linhas Total e de impostos a incluem.
 - **Divisão em pacotes**, desligada por padrão: divide o carrinho acima do peso máximo por pacote (padrão 30 kg) e cota os Correios por pacote, como o módulo da Frenet para Magento 2.
 
 ### Idiomas
