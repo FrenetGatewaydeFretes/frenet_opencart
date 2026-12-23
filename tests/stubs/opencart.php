@@ -154,3 +154,53 @@ if (!class_exists('Cache', false)) {
 		}
 	}
 }
+
+if (!class_exists('Language', false)) {
+	/**
+	 * Same public API as the OpenCart 3 core Language, without reading the files under DIR_LANGUAGE.
+	 */
+	class Language {
+		/**
+		 * @var string
+		 */
+		public $directory;
+
+		/**
+		 * @var array<string, mixed>
+		 */
+		private $data = [];
+
+		/**
+		 * @param string $directory
+		 */
+		public function __construct($directory = '') {
+			$this->directory = $directory;
+		}
+
+		/**
+		 * @param string $key
+		 * @return mixed
+		 */
+		public function get($key) {
+			return isset($this->data[$key]) ? $this->data[$key] : $key;
+		}
+
+		/**
+		 * @param string $key
+		 * @param mixed $value
+		 * @return void
+		 */
+		public function set($key, $value) {
+			$this->data[$key] = $value;
+		}
+
+		/**
+		 * @param string $filename
+		 * @param string $key
+		 * @return array<string, mixed>
+		 */
+		public function load($filename, $key = '') {
+			return $this->data;
+		}
+	}
+}

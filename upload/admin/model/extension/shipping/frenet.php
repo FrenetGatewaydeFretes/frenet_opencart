@@ -19,6 +19,32 @@ class ModelExtensionShippingFrenet extends Model {
 	}
 
 	/**
+	 * Names of the payment methods the checkout can offer, by code, in the admin language: installed, enabled and with their catalog model.
+	 *
+	 * @return array<string, string>
+	 */
+	public function getEnabledPayments(): array {
+		$this->load->model('setting/extension');
+
+		$payments = [];
+
+		foreach ($this->model_setting_extension->getInstalled('payment') as $code) {
+			if (!$this->config->get('payment_' . $code . '_status') || !is_file(DIR_CATALOG . 'model/extension/payment/' . $code . '.php')) {
+				continue;
+			}
+
+			$language = new Language((string)$this->config->get('config_admin_language'));
+			$language->load('extension/payment/' . $code);
+
+			$name = trim(strip_tags((string)$language->get('heading_title')));
+
+			$payments[(string)$code] = $name !== '' && $name !== 'heading_title' ? $name : (string)$code;
+		}
+
+		return $payments;
+	}
+
+	/**
 	 * Removes a route from the access and modify permissions of every user group, keeping groups without those lists intact.
 	 *
 	 * @param string $route

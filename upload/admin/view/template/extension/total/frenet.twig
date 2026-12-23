@@ -20,6 +20,9 @@
       <button type="button" class="close" data-dismiss="alert">&times;</button>
     </div>
     {% endif %}
+    {% if virtual_payment_warning %}
+    <div class="alert alert-warning" id="frenet-virtual-payment"><i class="fa fa-exclamation-triangle"></i> {{ virtual_payment_warning }}</div>
+    {% endif %}
     <div class="alert alert-info" id="frenet-total-settings"><i class="fa fa-info-circle"></i> {{ text_settings }} <a href="{{ shipping_settings }}">{{ text_open_settings }}</a></div>
     <div class="panel panel-default">
       <div class="panel-heading">

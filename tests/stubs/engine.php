@@ -9,6 +9,10 @@ if (!defined('VERSION')) {
 	define('VERSION', '3.0.5.1');
 }
 
+if (!defined('DIR_CATALOG')) {
+	define('DIR_CATALOG', '/var/www/html/catalog/');
+}
+
 if (!class_exists('Controller', false)) {
 	/**
 	 * Same public API as the OpenCart 3 core Controller, which reads every registry object through __get.
@@ -102,6 +106,7 @@ if (!class_exists('Model', false)) {
 	 * @property mixed $model_localisation_tax_class
 	 * @property mixed $model_localisation_weight_class
 	 * @property mixed $model_localisation_zone
+	 * @property mixed $model_setting_extension
 	 * @property mixed $model_setting_setting
 	 */
 	abstract class Model {
