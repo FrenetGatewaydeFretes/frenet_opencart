@@ -8,9 +8,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class VirtualPaymentTest extends TestCase {
-	private const WARNING = 'Nenhuma forma de pagamento ativa aceita pedido só com produtos sem envio.';
+	private const WARNING = 'Pedidos só com produtos virtuais não podem ser finalizados: nenhuma forma de pagamento ativa os aceita%s. Ative uma em Extensões → Extensões → Pagamentos.';
 
-	private const ENABLED = 'Ativas hoje: %s.';
+	private const ENABLED = ' (ativas: %s)';
 
 	/**
 	 * @param string[] $enabled
@@ -35,13 +35,13 @@ final class VirtualPaymentTest extends TestCase {
 
 	public function testNamesTheEnabledPaymentsWhenNoneTakesTheOrder(): void {
 		self::assertSame(
-			self::WARNING . ' Ativas hoje: Pagamento na entrega, Pagamento grátis.',
+			'Pedidos só com produtos virtuais não podem ser finalizados: nenhuma forma de pagamento ativa os aceita (ativas: Pagamento na entrega, Pagamento grátis). Ative uma em Extensões → Extensões → Pagamentos.',
 			VirtualPayment::getWarning(['cod' => 'Pagamento na entrega', 'free_checkout' => 'Pagamento grátis'], self::WARNING, self::ENABLED)
 		);
 	}
 
 	public function testWarnsWithoutNamesWhenNoPaymentIsEnabled(): void {
-		self::assertSame(self::WARNING, VirtualPayment::getWarning([], self::WARNING, self::ENABLED));
+		self::assertSame('Pedidos só com produtos virtuais não podem ser finalizados: nenhuma forma de pagamento ativa os aceita. Ative uma em Extensões → Extensões → Pagamentos.', VirtualPayment::getWarning([], self::WARNING, self::ENABLED));
 	}
 
 	public function testDoesNotWarnWhenAPaymentTakesTheOrder(): void {

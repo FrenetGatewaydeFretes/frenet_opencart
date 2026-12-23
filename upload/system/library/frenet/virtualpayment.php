@@ -23,7 +23,7 @@ final class VirtualPayment {
 	}
 
 	/**
-	 * Admin warning when none of the enabled payment methods takes these orders, naming the enabled ones, or an empty string.
+	 * Admin warning when none of the enabled payment methods takes these orders, with the enabled ones in its %s, or an empty string.
 	 *
 	 * @param array<string, string> $payments
 	 * @param string $warning
@@ -35,10 +35,6 @@ final class VirtualPayment {
 			return '';
 		}
 
-		if (!$payments) {
-			return $warning;
-		}
-
-		return $warning . ' ' . sprintf($enabled, implode(', ', $payments));
+		return sprintf($warning, $payments ? sprintf($enabled, implode(', ', $payments)) : '');
 	}
 }
