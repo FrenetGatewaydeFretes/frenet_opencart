@@ -51,6 +51,11 @@ numa linha dos totais do pedido.
 2 - O total "Frenet - taxa de produtos virtuais" é instalado sozinho em Extensões -> Extensões, tipo
     Total do pedido. Não o desinstale: se for desinstalado, salve de novo a configuração da Frenet
     com a taxa ligada.
+3 - O pedido só com produtos sem envio precisa de uma forma de pagamento que não dependa da entrega:
+    o Pagamento na entrega só aparece com produto com envio, e o Pagamento grátis só com total zero.
+    Se só esses estiverem ativos, o comprador não finaliza o pedido. A configuração da Frenet avisa;
+    ative outra forma de pagamento (Depósito bancário, Pix, boleto, cartão) em Extensões -> Extensões,
+    tipo Pagamentos.
 
 Divisão em pacotes
 ------------------------------------
