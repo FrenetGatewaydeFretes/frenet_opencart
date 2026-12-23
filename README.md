@@ -98,14 +98,16 @@ Taxa de produtos virtuais
 
 Cobra uma taxa fixa, uma vez por pedido, quando o carrinho tem um produto sem envio, como um e-book, um serviço ou um download. Produto sem envio é o que tem **Precisa de frete?** (*Requires Shipping*) em **Não**, na aba **Dados** do produto.
 
-* **Carrinho com produtos com e sem envio:** a taxa é somada a cada frete Frenet e aparece no nome dele, por exemplo `PAC - Em média 7 dia(s) + Taxa de processamento do pedido (R$4,90)`. Se o comprador escolher outra forma de entrega, a taxa não é cobrada.
-* **Carrinho só com produtos sem envio:** o OpenCart pula a etapa de frete, então a taxa aparece numa linha própria dos totais, no carrinho, no checkout e no pedido.
+A taxa aparece numa linha própria dos totais, no carrinho, no checkout e no pedido, separada do frete.
+
+* **Carrinho com produtos com e sem envio:** a linha da taxa aparece quando o comprador escolhe um frete Frenet. Se ele escolher outra forma de entrega, a taxa não é cobrada.
+* **Carrinho só com produtos sem envio:** o OpenCart pula a etapa de frete, e a linha da taxa aparece sempre.
 * **Carrinho só com produtos com envio:** nenhuma taxa.
 
 Para ligar:
 
 1. Na configuração da Frenet, mude **Taxa de produtos virtuais** para **Habilitado**, preencha o **Valor da taxa** e, se quiser, o **Nome da taxa**. Clique em **Salvar**.
-2. A mensagem de sucesso avisa que a taxa dos carrinhos sem envio foi instalada em **Extensões → Extensões**, no tipo **Total do pedido**, como **Frenet - taxa de produtos virtuais**. Esse total é instalado sozinho: não é preciso instalá-lo à mão. Nele, você só muda a **Posição** da linha da taxa nos totais (vem com a mesma posição do Frete).
+2. A mensagem de sucesso avisa que a taxa de produtos virtuais foi instalada em **Extensões → Extensões**, no tipo **Total do pedido**, como **Frenet - taxa de produtos virtuais**. Esse total é instalado sozinho: não é preciso instalá-lo à mão. Nele, você só muda a **Posição** da linha da taxa nos totais (vem com a mesma posição do Frete).
 
 Regras da taxa:
 
@@ -113,7 +115,7 @@ Regras da taxa:
 * A taxa recebe o **Grupo de impostos** do frete Frenet.
 * A **Posição** da taxa só muda onde a linha aparece. Em qualquer posição, as linhas **Total** e de impostos incluem a taxa e o imposto dela. Depois do **Crédito** ou do **Vale-presente**, eles não descontam a taxa, como acontece com o Frete.
 * A **Região geográfica** da Frenet vale também para a taxa. No carrinho só com produtos sem envio, que não tem endereço de entrega, vale o endereço de pagamento; antes de o comprador informá-lo, vale o endereço da loja.
-* Um cupom com frete grátis também tira a taxa: no carrinho misto, o cupom desconta o frete Frenet com a taxa; no carrinho só com produtos sem envio, a linha da taxa não aparece.
+* Um cupom com frete grátis desconta só o frete: a taxa continua sendo cobrada.
 * O simulador da página do produto não soma a taxa: ele calcula o frete do produto da página, que tem envio.
 * O pedido só com produtos virtuais precisa de uma forma de pagamento que não dependa da entrega: o **Pagamento na entrega** exige produto físico, e o **Pagamento grátis**, total zero. Sem outra forma de pagamento ativa, a configuração da Frenet e a página da taxa mostram um aviso. Veja [Problemas comuns](#problemas-comuns).
 
@@ -138,9 +140,8 @@ Problemas comuns
 1. O campo **Taxa de produtos virtuais** está **Habilitado**, com o **Valor da taxa** maior que zero, e a **Situação** da Frenet está **Habilitado**?
 2. O produto está com **Precisa de frete?** em **Não**? Só esses produtos geram a taxa.
 3. No carrinho com produtos com envio, o comprador escolheu um frete Frenet? Outras formas de entrega não somam a taxa.
-4. No carrinho só com produtos sem envio, o total **Frenet - taxa de produtos virtuais** aparece instalado e habilitado em **Extensões → Extensões**, no tipo **Total do pedido**? Se alguém o desinstalou, abra a configuração da Frenet e clique em **Salvar** com a taxa ligada: ele é instalado de novo.
-5. O endereço de pagamento está na **Região geográfica** da Frenet?
-6. O comprador usou um cupom com frete grátis? Ele tira a taxa também.
+4. O total **Frenet - taxa de produtos virtuais** aparece instalado e habilitado em **Extensões → Extensões**, no tipo **Total do pedido**? Se alguém o desinstalou, abra a configuração da Frenet e clique em **Salvar** com a taxa ligada: ele é instalado de novo.
+5. No carrinho só com produtos sem envio, o endereço de pagamento está na **Região geográfica** da Frenet?
 
 **O pedido só com produtos virtuais não tem forma de pagamento.** O checkout mostra "Não há opções de pagamento disponíveis" e, ao continuar, "Selecione o pagamento que deseja utilizar". O **Pagamento na entrega** só aparece com produto físico no carrinho, e o **Pagamento grátis** só com total zero. Ative outra forma de pagamento, como **Depósito bancário**, Pix, boleto ou cartão, em **Extensões → Extensões**, no tipo **Pagamentos**. Se ela já está ativa e não aparece, confira o **Total mínimo** e a **Região geográfica** dela.
 
