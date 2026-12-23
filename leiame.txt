@@ -50,7 +50,8 @@ numa linha dos totais do pedido.
 1 - Na configuração da Frenet, mude Taxa de produtos virtuais para Habilitado, preencha o Valor da taxa e salve.
 2 - O total "Frenet - taxa de produtos virtuais" é instalado sozinho em Extensões -> Extensões, tipo
     Total do pedido. Não o desinstale: se for desinstalado, salve de novo a configuração da Frenet
-    com a taxa ligada.
+    com a taxa ligada. A Posição desse total só muda onde a linha aparece: em qualquer posição, as
+    linhas Total e de impostos incluem a taxa.
 3 - O pedido só com produtos virtuais precisa de uma forma de pagamento que não dependa da entrega:
     o Pagamento na entrega exige produto físico, e o Pagamento grátis, total zero. Ative outra em
     Extensões -> Extensões, tipo Pagamentos, e confira o Total mínimo e a Região geográfica dela.

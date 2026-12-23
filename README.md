@@ -111,6 +111,7 @@ Regras da taxa:
 
 * A Frenet precisa estar com a **Situação** **Habilitado**.
 * A taxa recebe o **Grupo de impostos** do frete Frenet.
+* A **Posição** da taxa só muda onde a linha aparece. Em qualquer posição, as linhas **Total** e de impostos incluem a taxa e o imposto dela. Depois do **Crédito** ou do **Vale-presente**, eles não descontam a taxa, como acontece com o Frete.
 * A **Região geográfica** da Frenet vale também para a taxa. No carrinho só com produtos sem envio, que não tem endereço de entrega, vale o endereço de pagamento; antes de o comprador informá-lo, vale o endereço da loja.
 * Um cupom com frete grátis também tira a taxa: no carrinho misto, o cupom desconta o frete Frenet com a taxa; no carrinho só com produtos sem envio, a linha da taxa não aparece.
 * O simulador da página do produto não soma a taxa: ele calcula o frete do produto da página, que tem envio.
