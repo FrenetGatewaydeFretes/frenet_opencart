@@ -9,7 +9,6 @@ use Frenet\Quote\Builder;
 use Frenet\Quote\Cache as QuoteCache;
 use Frenet\Quote\Catalog;
 use Frenet\Quote\Splitter;
-use Frenet\VirtualFee;
 
 class ModelExtensionShippingFrenet extends Model {
 	private const FILE_CACHE = 'file';
@@ -155,25 +154,14 @@ class ModelExtensionShippingFrenet extends Model {
 
 		$template = $config->isDeliveryTimeShown() ? ($config->getDeliveryTimeMessage() ?: $this->language->get('text_delivery_time')) : '';
 
-		$virtual_fee = new VirtualFee($config);
-		$fee = $virtual_fee->getAmount($products);
-		$fee_suffix = '';
-
-		if ($fee > 0) {
-			$this->load->language('extension/total/frenet');
-
-			$fee_suffix = sprintf($this->language->get('text_frenet_virtual_fee_rate'), $virtual_fee->getName($this->language->get('text_frenet_virtual_fee')), $this->formatPrice($config, $fee));
-		}
-
 		$quote_data = [];
 
 		foreach ($result->getServices() as $service) {
-			$title = $service->getTitle($template, $config->getAdditionalDays());
-			$cost = $service->getPrice() + $fee;
+			$cost = $service->getPrice();
 
 			$quote_data[$service->getCode()] = [
 				'code'         => 'frenet.' . $service->getCode(),
-				'title'        => $title . $fee_suffix,
+				'title'        => $service->getTitle($template, $config->getAdditionalDays()),
 				'cost'         => $cost,
 				'tax_class_id' => $config->getTaxClassId(),
 				'text'         => $this->formatPrice($config, $cost)
