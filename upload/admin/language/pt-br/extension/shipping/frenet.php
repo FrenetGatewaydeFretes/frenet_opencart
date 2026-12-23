@@ -18,6 +18,8 @@ $_['text_adjusted_min']     = '%s aceita só números inteiros a partir de 0: us
 $_['text_package_over_correios'] = 'O peso máximo por pacote passa de %s kg, o limite dos Correios: os pacotes mais pesados ficam sem PAC e SEDEX.';
 $_['text_total_installed']  = 'A taxa dos carrinhos sem envio foi instalada em Extensões → Extensões, no tipo Total do pedido, como Frenet - taxa de produtos virtuais.';
 $_['text_geo_zone_missing']  = 'A região geográfica escolhida para a Frenet foi excluída, e o frete Frenet não aparece para nenhum endereço. Escolha outra região e salve.';
+$_['text_virtual_payment']  = 'Nenhuma forma de pagamento ativa aceita pedido só com produtos sem envio, então esses pedidos não podem ser finalizados: o OpenCart só oferece o pagamento na entrega quando o carrinho tem produto com envio, e o pagamento grátis só quando o total é zero. Ative outra forma de pagamento em Extensões → Extensões, no tipo Pagamentos.';
+$_['text_virtual_payment_enabled'] = 'Ativas hoje: %s.';
 
 // Entry
 $_['entry_token']           = 'Token';

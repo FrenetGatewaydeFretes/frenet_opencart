@@ -18,6 +18,8 @@ $_['text_adjusted_min']     = '%s only accepts whole numbers from 0: %d used.';
 $_['text_package_over_correios'] = 'The maximum package weight is over %s kg, the Correios limit: heavier packages get no PAC or SEDEX.';
 $_['text_total_installed']  = 'The fee of carts without shipping was installed in Extensions > Extensions, type Order Totals, as Frenet - virtual products fee.';
 $_['text_geo_zone_missing']  = 'The geo zone chosen for Frenet was deleted, so Frenet shipping is offered to no address. Choose another geo zone and save.';
+$_['text_virtual_payment']  = 'No enabled payment method takes an order of only products without shipping, so those orders cannot be placed: OpenCart offers cash on delivery only when the cart has a shipped product, and free checkout only when the total is zero. Enable another payment method in Extensions > Extensions, type Payments.';
+$_['text_virtual_payment_enabled'] = 'Enabled now: %s.';
 
 // Entry
 $_['entry_token']           = 'Token';

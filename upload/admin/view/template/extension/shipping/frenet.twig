@@ -31,6 +31,9 @@
     {% if geo_zone_missing %}
     <div class="alert alert-warning" id="frenet-geo-zone-missing"><i class="fa fa-exclamation-triangle"></i> {{ text_geo_zone_missing }}</div>
     {% endif %}
+    {% if virtual_payment_warning %}
+    <div class="alert alert-warning" id="frenet-virtual-payment"><i class="fa fa-exclamation-triangle"></i> {{ virtual_payment_warning }}</div>
+    {% endif %}
     <div class="panel panel-default">
       <div class="panel-heading">
         <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3>

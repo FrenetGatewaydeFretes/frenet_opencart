@@ -2,6 +2,7 @@
 use Frenet\Config as FrenetConfig;
 use Frenet\Module;
 use Frenet\Postcode;
+use Frenet\VirtualPayment;
 
 class ControllerExtensionShippingFrenet extends Controller {
 	private const PANEL_URL = 'https://painel.frenet.com.br/';
@@ -156,6 +157,12 @@ class ControllerExtensionShippingFrenet extends Controller {
 				$adjusted[] = $this->language->get('text_total_installed');
 			}
 
+			$virtual_payment_warning = $values['shipping_frenet_virtual_fee'] ? $this->getVirtualPaymentWarning() : '';
+
+			if ($virtual_payment_warning !== '') {
+				$adjusted[] = $virtual_payment_warning;
+			}
+
 			$this->session->data['success'] = implode(' ', array_merge([$this->language->get('text_success')], $adjusted));
 
 			$this->response->redirect($this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=shipping', true));
@@ -256,6 +263,8 @@ class ControllerExtensionShippingFrenet extends Controller {
 		$saved_geo_zone_id = (int)$this->config->get('shipping_frenet_geo_zone_id');
 
 		$data['geo_zone_missing'] = $saved_geo_zone_id && !in_array($saved_geo_zone_id, array_map('intval', array_column($data['geo_zones'], 'geo_zone_id')), true);
+
+		$data['virtual_payment_warning'] = !empty($data['shipping_frenet_virtual_fee']) ? $this->getVirtualPaymentWarning() : '';
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
@@ -363,6 +372,17 @@ class ControllerExtensionShippingFrenet extends Controller {
 		$this->load->controller('extension/total/' . self::TOTAL_CODE . '/install');
 
 		return true;
+	}
+
+	/**
+	 * Warning that no enabled payment method takes the orders of products without shipping, which the fee is charged on, or an empty string.
+	 *
+	 * @return string
+	 */
+	private function getVirtualPaymentWarning(): string {
+		$this->load->model('extension/shipping/frenet');
+
+		return VirtualPayment::getWarning($this->model_extension_shipping_frenet->getEnabledPayments(), $this->language->get('text_virtual_payment'), $this->language->get('text_virtual_payment_enabled'));
 	}
 
 	private function addEvent(): void {

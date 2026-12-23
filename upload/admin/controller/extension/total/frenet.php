@@ -1,4 +1,7 @@
 <?php
+use Frenet\Config as FrenetConfig;
+use Frenet\VirtualPayment;
+
 class ControllerExtensionTotalFrenet extends Controller {
 	/**
 	 * @var array<string, string>
@@ -49,6 +52,14 @@ class ControllerExtensionTotalFrenet extends Controller {
 		$data['shipping_settings'] = $this->url->link('extension/shipping/frenet', 'user_token=' . $this->session->data['user_token'], true);
 
 		$data['total_frenet_sort_order'] = $this->request->post['total_frenet_sort_order'] ?? $this->config->get('total_frenet_sort_order');
+
+		$data['virtual_payment_warning'] = '';
+
+		if ((new FrenetConfig($this->config))->getVirtualFee() > 0) {
+			$this->load->model('extension/shipping/frenet');
+
+			$data['virtual_payment_warning'] = VirtualPayment::getWarning($this->model_extension_shipping_frenet->getEnabledPayments(), $this->language->get('text_virtual_payment'), $this->language->get('text_virtual_payment_enabled'));
+		}
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
