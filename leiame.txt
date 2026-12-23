@@ -55,7 +55,7 @@ numa linha dos totais do pedido.
     o Pagamento na entrega só aparece com produto com envio, e o Pagamento grátis só com total zero.
     Se só esses estiverem ativos, o comprador não finaliza o pedido. A configuração da Frenet avisa;
     ative outra forma de pagamento (Depósito bancário, Pix, boleto, cartão) em Extensões -> Extensões,
-    tipo Pagamentos.
+    tipo Pagamentos, e confira nela o Total mínimo e a Região geográfica, que o aviso não confere.
 
 Divisão em pacotes
 ------------------------------------
