@@ -135,6 +135,7 @@ Regras:
 * **Link:** opcional, precisa começar com `https://` e ter até 255 caracteres. Só pode ser salvo com um código.
 * **Para trocar**, edite os campos e salve de novo. **Para remover**, apague o código e salve: o código e o link são removidos.
 * Cada vez que o rastreio é salvo, o histórico do pedido recebe o código (e o link), ou o aviso de que ele foi removido, no idioma do pedido. A situação do pedido não muda, nem por uma extensão antifraude ativa.
+* O painel aparece nos pedidos com forma de entrega. Num pedido sem entrega, como o só com produtos sem envio, ele só aparece se o pedido já tiver um código, para que o código possa ser removido.
 * Só quem tem permissão de **modificar** pedidos (**Vendas → Pedidos**) salva o rastreio. Quem só tem acesso vê os campos sem poder editar.
 * O cliente vê o código, com o link **Acompanhar a entrega** quando houver, em **Minha conta → Histórico de pedidos**, ao abrir o pedido.
 * O histórico e o e-mail usam a API do OpenCart, como o botão **Adicionar histórico**: se a tela do pedido avisar que o IP não tem permissão, libere o IP em **Configurações → Gerenciar usuários → API**.

@@ -68,7 +68,7 @@ pacotes, como no Magento 2; a Quantidade máxima por linha (padrão 5000) limita
 Rastreio do pedido
 ------------------------------------
 
-Em Vendas -> Pedidos, abra o pedido e preencha o painel Rastreio Frenet: o código (só letras e números,
+Em Vendas -> Pedidos, abra o pedido com entrega e preencha o painel Rastreio Frenet: o código (só letras e números,
 até 50 caracteres) e, se tiver, o link (https://). Marque Notificar cliente para mandar o e-mail com o
 código e clique em Salvar rastreio. O código entra no histórico do pedido sem mudar a situação, aparece
 para o cliente em Minha conta e vem no getOrder() do pedido como frenet_tracking_code e
