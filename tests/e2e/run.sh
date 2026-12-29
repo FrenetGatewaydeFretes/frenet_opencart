@@ -84,6 +84,7 @@ dc exec -T -u www-data web php /var/www/html/install/cli_install.php install \
 	--db_driver mysqli --db_hostname db --db_username opencart --db_password opencart --db_database opencart \
 	--db_port 3306 --db_prefix oc_ --username admin --password admin --email e2e@example.com --http_server "$BASE_URL" | tail -1
 dc exec -T web rm -rf /var/www/html/install
+dc cp "$DIR/order.php" web:/var/www/html/frenet-e2e-order.php
 dc exec -T web php -r '$h = curl_init("https://api.frenet.com.br/mock/status/200"); curl_setopt($h, CURLOPT_RETURNTRANSFER, true); curl_exec($h); exit(curl_getinfo($h, CURLINFO_RESPONSE_CODE) === 200 ? 0 : 1);' \
 	|| fail "the store cannot reach the Frenet mock over HTTPS"
 
