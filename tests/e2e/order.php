@@ -73,6 +73,14 @@ if ($action === 'user') {
 	exit;
 }
 
+if ($action === 'shipping') {
+	$db->query("UPDATE `" . DB_PREFIX . "order` SET `shipping_method` = '" . $db->escape((string)($_GET['method'] ?? '')) . "', `shipping_code` = '" . $db->escape((string)($_GET['code'] ?? '')) . "' WHERE `order_id` = '" . (int)($_GET['order_id'] ?? 0) . "'");
+
+	echo json_encode(['order_id' => (int)($_GET['order_id'] ?? 0)]);
+
+	exit;
+}
+
 if ($action === 'find') {
 	$row = $db->query("SELECT MAX(`order_id`) AS `order_id` FROM `" . DB_PREFIX . "order` WHERE `email` = '" . $db->escape((string)($_GET['email'] ?? '')) . "' AND `order_status_id` > 0")->row;
 
@@ -97,7 +105,7 @@ $table = (bool)$db->query("SHOW TABLES LIKE '" . DB_PREFIX . "frenet_order'")->n
 $history = $db->query("SELECT `order_status_id`, `notify`, `comment` FROM `" . DB_PREFIX . "order_history` WHERE `order_id` = '" . $order_id . "' ORDER BY `order_history_id` DESC LIMIT 1")->row;
 
 echo json_encode([
-	'order'          => is_array($order) ? array_intersect_key($order, array_flip(['order_id', 'order_status_id', 'frenet_tracking_code', 'frenet_tracking_url'])) : $order,
+	'order'          => is_array($order) ? array_intersect_key($order, array_flip(['order_id', 'order_status_id', 'shipping_method', 'shipping_code', 'frenet_tracking_code', 'frenet_tracking_url'])) : $order,
 	'keys'           => is_array($order) ? array_values(array_intersect(array_keys($order), ['frenet_tracking_code', 'frenet_tracking_url'])) : [],
 	'last_history'   => $history,
 	'affiliate_tracking' => $db->query("SELECT `tracking` FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . $order_id . "'")->row['tracking'] ?? null,

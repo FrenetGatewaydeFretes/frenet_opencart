@@ -391,6 +391,22 @@ const tracking = async (page, browser, token, testInfo) => {
 		await expect(await saveTracking(page, CODE, LINK)).toHaveClass(/alert-success/);
 	});
 
+	await test.step('An order without shipping hides the panel, unless it still has a code to remove', async () => {
+		const shipping = (await orderData(page, 'admin', orderId)).order;
+		const setShipping = (method, code) => page.request.get(`${ORDER_SCRIPT}?action=shipping&order_id=${orderId}&method=${encodeURIComponent(method)}&code=${encodeURIComponent(code)}`);
+
+		await setShipping('', '');
+		await openAdminOrder(page, token, orderId);
+		await expect(page.locator('#input-frenet-tracking-code')).toHaveValue(CODE);
+		await expect(await saveTracking(page, '', '')).toHaveClass(/alert-success/);
+		await page.goto(`admin/index.php?route=sale/order/info&order_id=${orderId}&user_token=${token}`, { waitUntil: 'networkidle' });
+		await expect(page.locator('#history')).toContainText('Frenet tracking code removed.');
+		await expect(page.locator('#frenet-tracking')).toHaveCount(0);
+		await setShipping(shipping.shipping_method, shipping.shipping_code);
+		await openAdminOrder(page, token, orderId);
+		await expect(await saveTracking(page, CODE, LINK)).toHaveClass(/alert-success/);
+	});
+
 	await test.step('Scenario 9: uploading the package again keeps the saved code, uninstalling removes the table', async () => {
 		await upload(page, token, PACKAGE);
 		await openSettings(page, token);
