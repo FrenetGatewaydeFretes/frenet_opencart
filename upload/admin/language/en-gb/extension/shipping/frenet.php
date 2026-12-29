@@ -84,3 +84,26 @@ $_['error_postcode']        = 'The origin postcode must have 8 digits, such as 0
 $_['error_simulator_limit_value'] = 'The limit only accepts 0 or positive whole numbers, such as 60.';
 $_['error_virtual_fee_amount'] = 'The fee amount must be greater than zero, such as 4.90.';
 $_['error_token']           = 'Enter the token generated in the Frenet panel to enable the shipping.';
+
+// Tracking
+$_['text_tracking']                 = 'Frenet tracking';
+$_['text_tracking_saved']           = 'Tracking code saved.';
+$_['text_tracking_removed']         = 'Tracking code and link removed.';
+$_['text_tracking_comment']         = 'Frenet tracking code: %s';
+$_['text_tracking_comment_url']     = 'Tracking link: %s';
+$_['text_tracking_comment_removed'] = 'Frenet tracking code removed.';
+$_['entry_tracking_code']           = 'Frenet tracking code';
+$_['entry_tracking_url']            = 'Tracking link (optional)';
+$_['entry_tracking_notify']         = 'Notify customer';
+$_['placeholder_tracking_code']     = 'AA123456789BR';
+$_['placeholder_tracking_url']      = 'https://';
+$_['help_tracking']                 = 'The code and the link are shown to the customer in My account and in the order data, as frenet_tracking_code and frenet_tracking_url. Saving adds the code to the order history without changing the status. Clear the code to remove the code and the link.';
+$_['button_tracking_save']          = 'Save tracking';
+$_['error_tracking_warning']        = 'Warning: the tracking was not saved. Fix the highlighted fields.';
+$_['error_tracking_code']           = 'The code only accepts letters and numbers, with no spaces, up to %d characters.';
+$_['error_tracking_url']            = 'The link must start with https:// and have up to %d characters.';
+$_['error_tracking_url_without_code'] = 'Enter the tracking code to save the link.';
+$_['error_tracking_permission']     = 'Warning: you do not have permission to modify orders.';
+$_['error_tracking_order']          = 'Order not found.';
+$_['error_tracking_save']           = 'The tracking was not saved. See the reason in frenet.log.';
+$_['error_tracking_history']        = 'The tracking was saved, but the order history was not added: %s';

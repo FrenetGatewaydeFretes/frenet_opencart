@@ -16,3 +16,8 @@ $_['error_simulator_option']         = 'Escolha %s para calcular o frete.';
 $_['error_simulator_minimum']        = 'A quantidade mínima deste produto é %s.';
 $_['error_simulator_product']        = 'Não é possível calcular o frete deste produto.';
 $_['error_simulator_limit']          = 'Muitas simulações de frete em pouco tempo. Aguarde um minuto e tente novamente.';
+
+// Tracking
+$_['text_tracking']                  = 'Rastreio da entrega';
+$_['text_tracking_code']             = 'Código de rastreio:';
+$_['text_tracking_link']             = 'Acompanhar a entrega';

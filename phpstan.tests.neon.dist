@@ -3,6 +3,8 @@ parameters:
     phpVersion: 80200
     paths:
         - tests
+    excludePaths:
+        - tests/e2e
     bootstrapFiles:
         - tests/stubs/opencart.php
         - tests/stubs/cart.php
