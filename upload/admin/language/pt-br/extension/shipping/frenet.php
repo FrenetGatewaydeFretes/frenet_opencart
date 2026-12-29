@@ -84,3 +84,26 @@ $_['error_postcode']        = 'O CEP de origem precisa ter 8 dígitos, como 0131
 $_['error_simulator_limit_value'] = 'O limite aceita só 0 ou números inteiros positivos, como 60.';
 $_['error_virtual_fee_amount'] = 'O valor da taxa precisa ser maior que zero, como 4,90.';
 $_['error_token']           = 'Informe o token gerado no painel Frenet para habilitar o frete.';
+
+// Tracking
+$_['text_tracking']                 = 'Rastreio Frenet';
+$_['text_tracking_saved']           = 'Código de rastreio salvo.';
+$_['text_tracking_removed']         = 'Código e link de rastreio removidos.';
+$_['text_tracking_comment']         = 'Código de rastreio Frenet: %s';
+$_['text_tracking_comment_url']     = 'Link de rastreio: %s';
+$_['text_tracking_comment_removed'] = 'Código de rastreio Frenet removido.';
+$_['entry_tracking_code']           = 'Código de rastreio Frenet';
+$_['entry_tracking_url']            = 'Link de rastreio (opcional)';
+$_['entry_tracking_notify']         = 'Notificar cliente';
+$_['placeholder_tracking_code']     = 'AA123456789BR';
+$_['placeholder_tracking_url']      = 'https://';
+$_['help_tracking']                 = 'O código e o link aparecem para o cliente em Minha conta e nos dados do pedido, como frenet_tracking_code e frenet_tracking_url. Ao salvar, o código entra no histórico do pedido sem mudar a situação. Apague o código para remover o código e o link.';
+$_['button_tracking_save']          = 'Salvar rastreio';
+$_['error_tracking_warning']        = 'Atenção: o rastreio não foi salvo. Corrija os campos destacados.';
+$_['error_tracking_code']           = 'O código aceita só letras e números, sem espaços, até %d caracteres.';
+$_['error_tracking_url']            = 'O link precisa começar com https:// e ter até %d caracteres.';
+$_['error_tracking_url_without_code'] = 'Informe o código de rastreio para salvar o link.';
+$_['error_tracking_permission']     = 'Atenção: você não tem permissão para modificar pedidos.';
+$_['error_tracking_order']          = 'Pedido não encontrado.';
+$_['error_tracking_save']           = 'O rastreio não foi salvo. Veja o motivo no frenet.log.';
+$_['error_tracking_history']        = 'O rastreio foi salvo, mas o histórico do pedido não foi registrado: %s';

@@ -1,5 +1,6 @@
 <?php
 use Frenet\Simulator\RateLimit;
+use Frenet\Tracking\Store as TrackingStore;
 
 class ModelExtensionShippingFrenet extends Model {
 	/**
@@ -16,6 +17,22 @@ class ModelExtensionShippingFrenet extends Model {
 	 */
 	public function dropSimulatorTable(): void {
 		$this->db->query("DROP TABLE IF EXISTS `" . DB_PREFIX . RateLimit::TABLE . "`");
+	}
+
+	/**
+	 * Creates the table of the tracking code and link of the orders, keeping the rows it already has.
+	 *
+	 * @return void
+	 */
+	public function createTrackingTable(): void {
+		TrackingStore::createTable($this->db, DB_PREFIX);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function dropTrackingTable(): void {
+		TrackingStore::dropTable($this->db, DB_PREFIX);
 	}
 
 	/**

@@ -1,17 +1,32 @@
 <?php
 use Frenet\Config as FrenetConfig;
+use Frenet\Log as FrenetLog;
 use Frenet\Module;
 use Frenet\Postcode;
+use Frenet\Tracking;
+use Frenet\Tracking\Store as TrackingStore;
 use Frenet\VirtualPayment;
 
 class ControllerExtensionShippingFrenet extends Controller {
 	private const PANEL_URL = 'https://painel.frenet.com.br/';
 
-	private const EVENT_CODE = 'frenet_simulator';
+	private const EVENTS = [
+		'frenet_simulator'            => ['catalog/view/product/product/after', 'extension/shipping/frenet/addSimulator'],
+		'frenet_tracking_order'       => ['catalog/model/checkout/order/getOrder/after', 'extension/shipping/frenet/addTrackingToOrder'],
+		'frenet_tracking_account'     => ['catalog/view/account/order_info/after', 'extension/shipping/frenet/addTrackingInfo'],
+		'frenet_tracking_delete'      => ['catalog/model/checkout/order/deleteOrder/after', 'extension/shipping/frenet/deleteTracking'],
+		'frenet_tracking_admin_order' => ['admin/model/sale/order/getOrder/after', 'extension/shipping/frenet/addTrackingToOrder'],
+		'frenet_tracking_admin_panel' => ['admin/view/sale/order_info/after', 'extension/shipping/frenet/addTrackingPanel'],
+		'frenet_tracking_admin_save'  => ['admin/controller/' . self::TRACKING_ROUTE . '/before', 'extension/shipping/frenet/saveTracking']
+	];
 
-	private const EVENT_TRIGGER = 'catalog/view/product/product/after';
+	private const TRACKING_ROUTE = 'sale/order/frenet_tracking';
 
-	private const EVENT_ACTION = 'extension/shipping/frenet/addSimulator';
+	private const ORDER_ROUTE = 'sale/order';
+
+	private const HISTORY_MARKER = 'fa fa-comment-o';
+
+	private const PANEL_START = '<div class="panel panel-default">';
 
 	private const TOTAL_CODE = 'frenet';
 
@@ -81,7 +96,7 @@ class ControllerExtensionShippingFrenet extends Controller {
 		$data['migrated'] = $can_modify && $this->removeLegacySettings($settings);
 
 		if ($can_modify) {
-			$this->installSimulator();
+			$this->installFeatures();
 		}
 
 		$saved_token = (string)($settings['shipping_frenet_token'] ?? '');
@@ -276,13 +291,15 @@ class ControllerExtensionShippingFrenet extends Controller {
 	}
 
 	public function install(): void {
-		$this->installSimulator();
+		$this->installFeatures();
 	}
 
 	public function uninstall(): void {
 		$this->load->model('setting/event');
 
-		$this->model_setting_event->deleteEventByCode(self::EVENT_CODE);
+		foreach (array_keys(self::EVENTS) as $code) {
+			$this->model_setting_event->deleteEventByCode($code);
+		}
 
 		$this->load->model('setting/extension');
 
@@ -292,6 +309,105 @@ class ControllerExtensionShippingFrenet extends Controller {
 
 		$this->model_extension_shipping_frenet->removePermissions('extension/total/' . self::TOTAL_CODE);
 		$this->model_extension_shipping_frenet->dropSimulatorTable();
+		$this->model_extension_shipping_frenet->dropTrackingTable();
+	}
+
+	/**
+	 * Adds the saved tracking code and link to the order, as the admin/model/sale/order/getOrder/after event.
+	 *
+	 * @param string $route
+	 * @param array<int, mixed> $args
+	 * @param mixed $output
+	 * @return void
+	 */
+	public function addTrackingToOrder(&$route = '', &$args = [], &$output = null): void {
+		if (!is_array($output) || !$output) {
+			return;
+		}
+
+		$output = Tracking::addTo($output, $this->findTracking((int)($args[0] ?? 0)));
+	}
+
+	/**
+	 * Adds the Frenet tracking panel above the order history, as the admin/view/sale/order_info/after event.
+	 *
+	 * @param string $route
+	 * @param array<string, mixed> $data
+	 * @param string $output
+	 * @return void
+	 */
+	public function addTrackingPanel(&$route = '', &$data = [], &$output = ''): void {
+		$order_id = (int)($data['order_id'] ?? 0);
+		$marker = $order_id ? strpos($output, self::HISTORY_MARKER) : false;
+		$position = $marker !== false ? strrpos(substr($output, 0, $marker), self::PANEL_START) : false;
+
+		if ($position === false) {
+			return;
+		}
+
+		$panel = $this->renderTrackingPanel($order_id, $this->findTracking($order_id), $data);
+
+		$output = substr_replace($output, $panel, $position, 0);
+	}
+
+	/**
+	 * Saves the tracking code and link of the order, as the event before the sale/order/frenet_tracking route.
+	 *
+	 * Running before that route makes the core check the access to sale/order, so it only needs the modify permission here.
+	 *
+	 * @param string $route
+	 * @param array<string, mixed> $data
+	 * @return bool
+	 */
+	public function saveTracking(&$route = '', &$data = []): bool {
+		$this->load->language('extension/shipping/frenet');
+
+		$order_id = (int)($this->request->get['order_id'] ?? 0);
+		$code = trim((string)($this->request->post['frenet_tracking_code'] ?? ''));
+		$url = trim((string)($this->request->post['frenet_tracking_url'] ?? ''));
+
+		$json = [];
+
+		if ($this->request->server['REQUEST_METHOD'] != 'POST' || !$this->user->hasPermission('modify', self::ORDER_ROUTE)) {
+			$json['error']['warning'] = $this->language->get('error_tracking_permission');
+		}
+
+		$this->load->model('sale/order');
+
+		$order_info = $json ? [] : $this->model_sale_order->getOrder($order_id);
+
+		if (!$json && !$order_info) {
+			$json['error']['warning'] = $this->language->get('error_tracking_order');
+		}
+
+		foreach ($json ? [] : Tracking::validate($code, $url) as $field => $key) {
+			$json['error'][$field] = sprintf($this->language->get($key), $field === 'code' ? Tracking::CODE_MAX_LENGTH : Tracking::URL_MAX_LENGTH);
+		}
+
+		if (!$json) {
+			try {
+				$this->createTrackingStore()->save($order_id, $code, $url);
+
+				$json = [
+					'success'         => $this->language->get($code !== '' ? 'text_tracking_saved' : 'text_tracking_removed'),
+					'comment'         => $this->getTrackingComment($code, $url, (string)$order_info['language_code']),
+					'order_status_id' => (int)$order_info['order_status_id']
+				];
+			} catch (\Throwable $exception) {
+				$this->createLog()->error('Tracking of order ' . $order_id . ' could not be saved: ' . $exception->getMessage());
+
+				$json['error']['warning'] = $this->language->get('error_tracking_save');
+			}
+		}
+
+		if (isset($json['error']) && !isset($json['error']['warning'])) {
+			$json['error']['warning'] = $this->language->get('error_tracking_warning');
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput((string)json_encode($json));
+
+		return true;
 	}
 
 	private function validate(string $saved_token): bool {
@@ -342,12 +458,93 @@ class ControllerExtensionShippingFrenet extends Controller {
 		return true;
 	}
 
-	private function installSimulator(): void {
-		$this->addEvent();
+	private function installFeatures(): void {
+		$this->addEvents();
 
 		$this->load->model('extension/shipping/frenet');
 
 		$this->model_extension_shipping_frenet->createSimulatorTable();
+		$this->model_extension_shipping_frenet->createTrackingTable();
+	}
+
+	/**
+	 * @param int $order_id
+	 * @param array<string, string> $tracking
+	 * @param array<string, mixed> $order_data
+	 * @return string
+	 */
+	private function renderTrackingPanel(int $order_id, array $tracking, array $order_data): string {
+		$this->load->language('extension/shipping/frenet');
+
+		$user_token = (string)($this->session->data['user_token'] ?? '');
+
+		$data['frenet_tracking_code'] = $tracking[Tracking::CODE] ?? '';
+		$data['frenet_tracking_url'] = $tracking[Tracking::URL] ?? '';
+		$data['tracking_code_max_length'] = Tracking::CODE_MAX_LENGTH;
+		$data['tracking_url_max_length'] = Tracking::URL_MAX_LENGTH;
+		$data['tracking_can_modify'] = $this->user->hasPermission('modify', self::ORDER_ROUTE);
+		$data['tracking_action'] = str_replace('&amp;', '&', $this->url->link(self::TRACKING_ROUTE, 'user_token=' . $user_token . '&order_id=' . $order_id, true));
+		$data['tracking_history'] = str_replace('&amp;', '&', $this->url->link(self::ORDER_ROUTE . '/history', 'user_token=' . $user_token . '&order_id=' . $order_id, true));
+		$data['tracking_api'] = (string)($order_data['catalog'] ?? '') . 'index.php?route=api/order/history&api_token=' . rawurlencode((string)($order_data['api_token'] ?? '')) . '&store_id=' . (int)($order_data['store_id'] ?? 0) . '&order_id=' . $order_id;
+
+		$template_cache = $this->config->get('template_cache');
+
+		$this->config->set('template_cache', false);
+
+		$panel = $this->load->view('extension/shipping/frenet_tracking', $data);
+
+		$this->config->set('template_cache', $template_cache);
+
+		return $panel;
+	}
+
+	/**
+	 * Comment of the order history for the saved code and link, or for their removal, in the language of the order.
+	 *
+	 * @param string $code
+	 * @param string $url
+	 * @param string $language_code
+	 * @return string
+	 */
+	private function getTrackingComment(string $code, string $url, string $language_code): string {
+		$language = new \Language($language_code);
+		$language->load('extension/shipping/frenet');
+
+		if ($code === '') {
+			return $language->get('text_tracking_comment_removed');
+		}
+
+		$comment = sprintf($language->get('text_tracking_comment'), $code);
+
+		if ($url !== '') {
+			$comment .= "\n" . sprintf($language->get('text_tracking_comment_url'), $url);
+		}
+
+		return $comment;
+	}
+
+	/**
+	 * Saved code and link of the order, empty when they cannot be read, so the order screens keep working.
+	 *
+	 * @param int $order_id
+	 * @return array<string, string>
+	 */
+	private function findTracking(int $order_id): array {
+		try {
+			return $this->createTrackingStore()->find($order_id);
+		} catch (\Throwable $exception) {
+			$this->createLog()->error('Tracking of order ' . $order_id . ' could not be read: ' . $exception->getMessage());
+
+			return [];
+		}
+	}
+
+	private function createTrackingStore(): TrackingStore {
+		return new TrackingStore($this->db, DB_PREFIX);
+	}
+
+	private function createLog(): FrenetLog {
+		return new FrenetLog(new \Log(FrenetLog::FILENAME), (new FrenetConfig($this->config))->isDebug());
 	}
 
 	/**
@@ -385,16 +582,16 @@ class ControllerExtensionShippingFrenet extends Controller {
 		return VirtualPayment::getWarning($this->model_extension_shipping_frenet->getEnabledPayments(), $this->language->get('text_virtual_payment'), $this->language->get('text_virtual_payment_enabled'));
 	}
 
-	private function addEvent(): void {
+	private function addEvents(): void {
 		$this->load->model('setting/event');
 
-		foreach ($this->model_setting_event->getEvents() as $event) {
-			if ($event['code'] === self::EVENT_CODE) {
-				return;
+		$codes = array_column($this->model_setting_event->getEvents(), 'code');
+
+		foreach (self::EVENTS as $code => [$trigger, $action]) {
+			if (!in_array($code, $codes, true)) {
+				$this->model_setting_event->addEvent($code, $trigger, $action);
 			}
 		}
-
-		$this->model_setting_event->addEvent(self::EVENT_CODE, self::EVENT_TRIGGER, self::EVENT_ACTION);
 	}
 
 	private function formatNumber(float $value): string {

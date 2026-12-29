@@ -6,11 +6,19 @@ use Frenet\Simulator\ClientIp;
 use Frenet\Simulator\Origin;
 use Frenet\Simulator\Product;
 use Frenet\Simulator\RateLimit;
+use Frenet\Tracking;
+use Frenet\Tracking\Store as TrackingStore;
 
 class ControllerExtensionShippingFrenet extends Controller {
 	private const PRODUCT_MARKER = 'id="button-cart"';
 
 	private const BLOCK_END = '</div>';
+
+	private const ACCOUNT_CONTENT = 'id="content"';
+
+	private const ACCOUNT_TABLE_END = '</table>';
+
+	private const ACCOUNT_BUTTONS = '<div class="buttons';
 
 	/**
 	 * @var int
@@ -54,6 +62,79 @@ class ControllerExtensionShippingFrenet extends Controller {
 		$this->config->set('template_cache', $template_cache);
 
 		$output = substr_replace($output, $simulator, $position + strlen(self::BLOCK_END), 0);
+	}
+
+	/**
+	 * Adds the saved tracking code and link to the order, as the catalog/model/checkout/order/getOrder/after event.
+	 *
+	 * @param string $route
+	 * @param array<int, mixed> $args
+	 * @param mixed $output
+	 * @return void
+	 */
+	public function addTrackingToOrder(&$route = '', &$args = [], &$output = null): void {
+		if (!is_array($output) || !$output) {
+			return;
+		}
+
+		$output = Tracking::addTo($output, $this->findTracking((int)($args[0] ?? 0)));
+	}
+
+	/**
+	 * Shows the tracking code and link in the order of My account, as the catalog/view/account/order_info/after event.
+	 *
+	 * @param string $route
+	 * @param array<string, mixed> $data
+	 * @param string $output
+	 * @return void
+	 */
+	public function addTrackingInfo(&$route = '', &$data = [], &$output = ''): void {
+		$order_id = (int)($data['order_id'] ?? 0);
+		$position = $order_id ? $this->findTrackingPosition($output) : false;
+
+		if ($position === false) {
+			return;
+		}
+
+		$tracking = $this->findTracking($order_id);
+
+		if (!$tracking) {
+			return;
+		}
+
+		$this->load->language('extension/shipping/frenet');
+
+		$template_cache = $this->config->get('template_cache');
+
+		$this->config->set('template_cache', false);
+
+		$info = $this->load->view('extension/shipping/frenet_tracking', $tracking);
+
+		$this->config->set('template_cache', $template_cache);
+
+		$output = substr_replace($output, $info, $position, 0);
+	}
+
+	/**
+	 * Removes the tracking code and link of a deleted order, as the catalog/model/checkout/order/deleteOrder/after event.
+	 *
+	 * @param string $route
+	 * @param array<int, mixed> $args
+	 * @param mixed $output
+	 * @return void
+	 */
+	public function deleteTracking(&$route = '', &$args = [], &$output = null): void {
+		$order_id = (int)($args[0] ?? 0);
+
+		if ($order_id < 1) {
+			return;
+		}
+
+		try {
+			(new TrackingStore($this->db, DB_PREFIX))->save($order_id, '', '');
+		} catch (\Throwable $exception) {
+			$this->createLog()->error('Tracking of deleted order ' . $order_id . ' could not be removed: ' . $exception->getMessage());
+		}
 	}
 
 	public function postcode(): void {
@@ -239,6 +320,43 @@ class ControllerExtensionShippingFrenet extends Controller {
 		$address = $this->model_account_address->getAddress($this->customer->getAddressId());
 
 		return Postcode::format((string)($address['postcode'] ?? ''));
+	}
+
+	/**
+	 * Position after the order details table of the My account order page, or before its buttons when the theme changed it.
+	 *
+	 * @param string $output
+	 * @return false|int
+	 */
+	private function findTrackingPosition(string $output) {
+		$content = strpos($output, self::ACCOUNT_CONTENT);
+		$table_end = $content !== false ? strpos($output, self::ACCOUNT_TABLE_END, $content) : false;
+
+		if ($table_end !== false) {
+			return $table_end + strlen(self::ACCOUNT_TABLE_END);
+		}
+
+		return strrpos($output, self::ACCOUNT_BUTTONS);
+	}
+
+	/**
+	 * Saved code and link of the order, empty when they cannot be read, so the order keeps loading.
+	 *
+	 * @param int $order_id
+	 * @return array<string, string>
+	 */
+	private function findTracking(int $order_id): array {
+		try {
+			return (new TrackingStore($this->db, DB_PREFIX))->find($order_id);
+		} catch (\Throwable $exception) {
+			$this->createLog()->error('Tracking of order ' . $order_id . ' could not be read: ' . $exception->getMessage());
+
+			return [];
+		}
+	}
+
+	private function createLog(): FrenetLog {
+		return new FrenetLog(new \Log(FrenetLog::FILENAME), (new FrenetConfig($this->config))->isDebug());
 	}
 
 	private function isSimulatorAvailable(FrenetConfig $config): bool {

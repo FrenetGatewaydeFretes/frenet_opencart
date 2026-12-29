@@ -1,0 +1,16 @@
+
+      <table class="table table-bordered table-hover" id="frenet-tracking">
+        <thead>
+          <tr>
+            <td class="text-left">{{ text_tracking }}</td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left"><b>{{ text_tracking_code }}</b> <span id="frenet-tracking-code">{{ frenet_tracking_code|escape }}</span>
+              {% if frenet_tracking_url %}
+              <br /><a href="{{ frenet_tracking_url|escape }}" id="frenet-tracking-url" target="_blank" rel="noopener noreferrer">{{ text_tracking_link }}</a>
+              {% endif %}</td>
+          </tr>
+        </tbody>
+      </table>
