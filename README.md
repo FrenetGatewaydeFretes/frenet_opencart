@@ -38,9 +38,9 @@ Atualização: loja que já tem a Frenet instalada
    * Entre com um usuário do grupo **Administrador**, ou de um grupo com permissão de **modificar** a extensão Frenet. Abrir a configuração com um usuário que só tem permissão de acesso não conclui a atualização.
 3. Se a tela avisar que **a Frenet agora autentica só pelo token**, gere o token no painel Frenet, cole no campo **Token** e clique em **Salvar**.
 4. Confira os campos da [Configuração](#configuração) e clique em **Salvar**. Os campos novos vêm com o padrão descrito na tabela: o **Simulador na página do produto** vem ligado, e a **Taxa de produtos virtuais** e a **Divisão em pacotes** vêm desligadas.
-5. Confira na loja: a página do produto mostra **Calcule o frete**, e o checkout mostra os fretes Frenet.
+5. Confira na loja: a página do produto mostra **Calcule o frete**, e o checkout mostra os fretes Frenet. No admin, a tela do pedido mostra o painel **Rastreio Frenet**.
 
-**Por que abrir a configuração?** O instalador do OpenCart 3 só copia os arquivos do pacote: ele não executa nenhum código do módulo. Numa instalação nova, o botão **Instalar** prepara o simulador. Numa atualização, o botão Instalar não aparece, porque a Frenet já está instalada, e quem prepara o simulador é a tela de configuração: ela registra o simulador na página do produto (o evento `frenet_simulator`) e cria a tabela do limite de simulações. Isso acontece uma vez só; depois, a loja não precisa de nenhum passo a mais.
+**Por que abrir a configuração?** O instalador do OpenCart 3 só copia os arquivos do pacote: ele não executa nenhum código do módulo. Numa instalação nova, o botão **Instalar** prepara o simulador. Numa atualização, o botão Instalar não aparece, porque a Frenet já está instalada, e quem prepara o simulador e o rastreio é a tela de configuração: ela registra os eventos da Frenet (`frenet_simulator` e os `frenet_tracking_*`) e cria as tabelas do limite de simulações e do rastreio. Isso acontece uma vez só; depois, a loja não precisa de nenhum passo a mais.
 
 Configuração
 ------------------------
@@ -119,6 +119,30 @@ Regras da taxa:
 * O simulador da página do produto não soma a taxa: ele calcula o frete do produto da página, que tem envio.
 * O pedido só com produtos virtuais precisa de uma forma de pagamento que não dependa da entrega: o **Pagamento na entrega** exige produto físico, e o **Pagamento grátis**, total zero. Sem outra forma de pagamento ativa, a configuração da Frenet e a página da taxa mostram um aviso. Veja [Problemas comuns](#problemas-comuns).
 
+Rastreio do pedido
+------------------------
+
+O código de rastreio e o link de rastreio da entrega são informados à mão, na tela do pedido no admin. Eles aparecem para o cliente e nos dados do pedido, para ERPs e outros sistemas integrados à loja.
+
+1. Em **Vendas → Pedidos**, abra o pedido (botão **Exibir**).
+2. No painel **Rastreio Frenet**, acima do histórico do pedido, preencha o **Código de rastreio Frenet** e, se tiver, o **Link de rastreio**.
+3. Marque **Notificar cliente** para mandar ao cliente o e-mail de atualização do pedido com o código, como no histórico do OpenCart.
+4. Clique em **Salvar rastreio**.
+
+Regras:
+
+* **Código:** só letras e números, sem espaços, até 50 caracteres. Exemplo: `AA123456789BR`.
+* **Link:** opcional, precisa começar com `https://` e ter até 255 caracteres. Só pode ser salvo com um código.
+* **Para trocar**, edite os campos e salve de novo. **Para remover**, apague o código e salve: o código e o link são removidos.
+* Cada vez que o rastreio é salvo, o histórico do pedido recebe o código (e o link), ou o aviso de que ele foi removido, no idioma do pedido. A situação do pedido não muda, nem por uma extensão antifraude ativa.
+* Só quem tem permissão de **modificar** pedidos (**Vendas → Pedidos**) salva o rastreio. Quem só tem acesso vê os campos sem poder editar.
+* O cliente vê o código, com o link **Acompanhar a entrega** quando houver, em **Minha conta → Histórico de pedidos**, ao abrir o pedido.
+* O histórico e o e-mail usam a API do OpenCart, como o botão **Adicionar histórico**: se a tela do pedido avisar que o IP não tem permissão, libere o IP em **Configurações → Gerenciar usuários → API**.
+
+**Para ERPs e integrações:** o `getOrder()` dos models de pedido do admin (`sale/order`) e da loja (`checkout/order`) traz as chaves `frenet_tracking_code` e `frenet_tracking_url`, com os mesmos nomes dos módulos da Frenet para WooCommerce e Magento 2. Sem código salvo, as chaves não aparecem, e o resto do pedido não muda. Quem lê direto do banco encontra o código na tabela `oc_frenet_order` (com o prefixo da loja), pelo `order_id`. A coluna `tracking` da tabela `oc_order` não é usada: ela guarda o código de afiliado do OpenCart.
+
+O código ainda não vem da Frenet sozinho: ele é preenchido à mão até a geração de etiquetas da Frenet chegar ao módulo. Excluir um pedido apaga o rastreio dele. Desinstalar a Frenet apaga a tabela do rastreio; atualizar o módulo mantém os códigos salvos.
+
 Problemas comuns
 ------------------------
 
@@ -130,6 +154,10 @@ Problemas comuns
 4. O produto exige envio? Na aba **Dados** do produto, o campo **Precisa de frete?** (*Requires Shipping* no admin em inglês) precisa estar em **Sim**. Produtos sem envio não mostram o simulador.
 5. Em **Extensões → Eventos**, o evento `frenet_simulator` está habilitado?
 6. O tema usa o botão **Comprar** padrão do OpenCart (`id="button-cart"`)? O simulador aparece logo abaixo dele; num tema sem esse botão, ele não aparece.
+
+**O painel Rastreio Frenet não aparece na tela do pedido.** Depois de atualizar o módulo, abra a configuração da Frenet com um usuário com permissão de modificar a extensão. Em **Extensões → Eventos**, os eventos `frenet_tracking_*` precisam estar habilitados.
+
+**O rastreio foi salvo, mas o histórico do pedido não.** A mensagem mostra o motivo que a API do OpenCart deu. O mais comum é o IP do admin sem permissão: libere o IP em **Configurações → Gerenciar usuários → API**, na aba **Log por IP** (*IP Addresses* no admin em inglês) do usuário da API, e salve o rastreio de novo.
 
 **Depois de atualizar, a configuração da Frenet continua com a tela antiga, sem o aviso do token.** O PHP da loja ainda está usando os arquivos antigos guardados pelo OPcache. Espere alguns segundos e abra a configuração de novo. Se o servidor usa o OPcache com `opcache.validate_timestamps=0`, os arquivos novos só valem depois de reiniciar o PHP (PHP-FPM ou Apache) ou de limpar o OPcache pelo painel da hospedagem.
 

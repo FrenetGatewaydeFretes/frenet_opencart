@@ -27,7 +27,8 @@ Atualização: loja que já tem a Frenet instalada
 ------------------------------------
 
 IMPORTANTE: depois de enviar o pacote novo, abra a configuração da Frenet no admin.
-Até a configuração ser aberta, o simulador de frete não aparece na página do produto.
+Até a configuração ser aberta, o simulador de frete não aparece na página do produto,
+e o painel Rastreio Frenet não aparece na tela do pedido.
 Se a loja usava uma versão do módulo anterior ao token, o frete Frenet também
 não aparece no checkout até o token ser salvo.
 
@@ -64,9 +65,19 @@ por pacote é cotado em pacotes: cada serviço dos Correios sai com a soma dos p
 todos os pacotes foram cotados; as outras transportadoras são cotadas com o carrinho inteiro. Não há limite de
 pacotes, como no Magento 2; a Quantidade máxima por linha (padrão 5000) limita a quantidade de cada produto.
 
+Rastreio do pedido
+------------------------------------
+
+Em Vendas -> Pedidos, abra o pedido e preencha o painel Rastreio Frenet: o código (só letras e números,
+até 50 caracteres) e, se tiver, o link (https://). Marque Notificar cliente para mandar o e-mail com o
+código e clique em Salvar rastreio. O código entra no histórico do pedido sem mudar a situação, aparece
+para o cliente em Minha conta e vem no getOrder() do pedido como frenet_tracking_code e
+frenet_tracking_url. Apague o código e salve para remover o código e o link.
+
 Por que abrir a configuração depois de atualizar
 ------------------------------------
 
 O instalador do OpenCart 3 só copia os arquivos: ele não executa nenhum código do módulo.
 Numa atualização, é a tela de configuração que registra o simulador na página do produto
-e cria a tabela do limite de simulações. Isso acontece uma vez só.
+e o rastreio na tela do pedido, e cria as tabelas do limite de simulações e do rastreio.
+Isso acontece uma vez só.
