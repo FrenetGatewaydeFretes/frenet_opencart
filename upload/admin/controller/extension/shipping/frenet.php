@@ -329,7 +329,7 @@ class ControllerExtensionShippingFrenet extends Controller {
 	}
 
 	/**
-	 * Adds the Frenet tracking panel above the order history, as the admin/view/sale/order_info/after event.
+	 * Adds the Frenet tracking panel to an order with shipping or a saved code, as the order_info/after event.
 	 *
 	 * @param string $route
 	 * @param array<string, mixed> $data
@@ -345,7 +345,13 @@ class ControllerExtensionShippingFrenet extends Controller {
 			return;
 		}
 
-		$panel = $this->renderTrackingPanel($order_id, $this->findTracking($order_id), $data);
+		$tracking = $this->findTracking($order_id);
+
+		if (trim((string)($data['shipping_method'] ?? '')) === '' && !$tracking) {
+			return;
+		}
+
+		$panel = $this->renderTrackingPanel($order_id, $tracking, $data);
 
 		$output = substr_replace($output, $panel, $position, 0);
 	}
