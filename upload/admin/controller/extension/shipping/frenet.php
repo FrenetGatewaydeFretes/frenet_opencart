@@ -359,8 +359,6 @@ class ControllerExtensionShippingFrenet extends Controller {
 	/**
 	 * Saves the tracking code and link of the order, as the event before the sale/order/frenet_tracking route.
 	 *
-	 * Running before that route makes the core check the access to sale/order, so it only needs the modify permission here.
-	 *
 	 * @param string $route
 	 * @param array<string, mixed> $data
 	 * @return bool
