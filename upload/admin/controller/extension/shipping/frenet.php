@@ -369,8 +369,8 @@ class ControllerExtensionShippingFrenet extends Controller {
 		$this->load->language('extension/shipping/frenet');
 
 		$order_id = (int)($this->request->get['order_id'] ?? 0);
-		$code = trim((string)($this->request->post['frenet_tracking_code'] ?? ''));
-		$url = trim((string)($this->request->post['frenet_tracking_url'] ?? ''));
+		$code = Tracking::fromPost($this->request->post[Tracking::CODE] ?? '');
+		$url = Tracking::fromPost($this->request->post[Tracking::URL] ?? '');
 
 		$json = [];
 
