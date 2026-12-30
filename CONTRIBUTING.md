@@ -155,6 +155,8 @@ O módulo segue o [padrão de código do OpenCart](https://github.com/opencart/o
 
 Os arquivos legados em `upload/admin` e `upload/catalog` entram no fixer à medida que forem reescritos.
 
+As linhas têm até 120 colunas, com o tab contando 4. Chamada ou array que não cabe vai com um argumento ou item por linha; condição ou expressão longa ganha uma variável com nome que diga o que ela é; SQL e textos longos quebram com o `.` no começo da linha seguinte, sem vírgula no fim de argumentos por causa do PHP 7.1. O `composer compat` barra a linha longa (`Generic.Files.LineLength` no `phpcs.xml.dist`) em `upload/`; os arquivos de idioma ficam de fora, porque cada texto de idioma é uma linha só.
+
 Todo texto que o lojista ou o comprador vê fica nos arquivos de idioma de `upload/admin/language` e `upload/catalog/language`, com as mesmas chaves em `pt-br` e `en-gb`; templates e JavaScript só imprimem chaves de idioma. O `tests/unit/LanguageTest.php` confere que os dois idiomas têm as mesmas chaves e os mesmos `%s` e `%d` em cada texto, que cada `language->get('...')` dos controllers e models existe no módulo ou no idioma padrão do core, e que cada chave de idioma impressa nos templates existe no módulo, no core ou no `$data` do controller. As mensagens do `frenet.log` e das exceções ficam em inglês, para o suporte ler o mesmo texto em qualquer loja.
 
 Para o PHPStan, `tests/stubs/engine.php` imita o `Controller` e o `Model` do OpenCart 3, que leem os objetos do registry por `__get`, e declara com `@property` cada objeto que o módulo usa (`config`, `db`, `load`, `model_setting_setting`...). Ao usar um objeto novo do registry no controller ou no model, declare-o ali.
@@ -174,7 +176,7 @@ docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":
 | --- | --- |
 | `composer check` | roda `cs`, `compat`, `phpstan` e `test`, como o CI |
 | `composer cs` / `composer cs-fix` | confere / aplica o padrão de código |
-| `composer compat` | PHPCompatibility do PHP 7.1 em diante em `upload/` |
+| `composer compat` | PHPCompatibility do PHP 7.1 em diante e linhas de até 120 colunas em `upload/` |
 | `composer phpstan` | PHPStan nível 6: `system/library/frenet`, os controllers do admin e da loja e o model de frete analisados como PHP 7.1 (`phpstan.neon.dist`), e `tests/` como PHP 8.2, o mínimo do PHPUnit 11 (`phpstan.tests.neon.dist`) |
 | `composer test` | PHPUnit; sobe o mock da Frenet sozinho na porta 8765 |
 | `composer lint` | `php -l` em `upload/` com o PHP atual |
