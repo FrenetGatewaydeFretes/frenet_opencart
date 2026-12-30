@@ -79,7 +79,7 @@ final class Postcode {
 	}
 
 	/**
-	 * Whether the Frenet API can quote the address: a postcode with 8 digits in Brazil, any postcode in other countries.
+	 * Whether the Frenet API can quote the address: 8-digit postcode in Brazil, any postcode in other countries.
 	 *
 	 * @param string $postcode
 	 * @param string $country

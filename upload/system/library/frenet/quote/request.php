@@ -56,7 +56,15 @@ class Request {
 	 * @param Item[] $items
 	 * @param string $platform_version
 	 */
-	public function __construct(string $seller_postcode, string $recipient_postcode, string $recipient_country, float $invoice_value, string $coupon, array $items, string $platform_version) {
+	public function __construct(
+		string $seller_postcode,
+		string $recipient_postcode,
+		string $recipient_country,
+		float $invoice_value,
+		string $coupon,
+		array $items,
+		string $platform_version
+	) {
 		$this->seller_postcode = $seller_postcode;
 		$this->recipient_postcode = $recipient_postcode;
 		$this->recipient_country = $recipient_country;

@@ -88,7 +88,11 @@ final class Tracking {
 	 * @return bool
 	 */
 	public static function isUrl(string $url): bool {
-		if (strlen($url) > self::URL_MAX_LENGTH || strncasecmp($url, 'https://', 8) !== 0 || preg_match('/[\s"\'<>\\\\`]/', $url)) {
+		if (
+			strlen($url) > self::URL_MAX_LENGTH
+			|| strncasecmp($url, 'https://', 8) !== 0
+			|| preg_match('/[\s"\'<>\\\\`]/', $url)
+		) {
 			return false;
 		}
 

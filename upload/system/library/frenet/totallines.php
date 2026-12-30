@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Frenet;
 
 /**
- * Order total lines that the core already built when it runs the virtual products fee after them, whatever their positions.
+ * Order total lines that the core already built when it runs the virtual products fee after them, at any position.
  */
 final class TotalLines {
 	/**
