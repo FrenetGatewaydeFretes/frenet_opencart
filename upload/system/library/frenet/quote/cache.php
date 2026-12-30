@@ -81,7 +81,7 @@ class Cache {
 	}
 
 	/**
-	 * Runs a call to the core cache without its warnings, which the file cache of old OpenCart 3 prints before the JSON.
+	 * Runs a call to the core cache without its warnings, which the file cache of old OpenCart 3 prints before JSON.
 	 *
 	 * @param callable $call
 	 * @return mixed

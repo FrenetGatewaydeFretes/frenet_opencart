@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Frenet\Simulator;
 
 /**
- * Reads the product of the page as Cart::getProducts() would return it alone in the cart, with the same price and option rules.
+ * Reads the page product as Cart::getProducts() would return it alone in the cart, with its price and option rules.
  */
 final class Product {
 	/**
@@ -68,7 +68,7 @@ final class Product {
 	}
 
 	/**
-	 * Names of the required options left empty, keyed by product_option_id, as the cart refuses the product without them.
+	 * Names of the required options left empty, keyed by product_option_id, as the cart refuses the product otherwise.
 	 *
 	 * @param int $product_id
 	 * @param array<int|string, mixed> $options
@@ -77,7 +77,13 @@ final class Product {
 	public function getMissingOptions(int $product_id, array $options): array {
 		$options = array_filter($options);
 
-		$query = $this->db->query("SELECT po.`product_option_id`, od.`name` FROM `" . $this->prefix . "product_option` po LEFT JOIN `" . $this->prefix . "option` o ON (po.`option_id` = o.`option_id`) LEFT JOIN `" . $this->prefix . "option_description` od ON (o.`option_id` = od.`option_id`) WHERE po.`product_id` = '" . $product_id . "' AND po.`required` = '1' AND od.`language_id` = '" . $this->language_id . "' ORDER BY o.`sort_order` ASC");
+		$query = $this->db->query(
+			"SELECT po.`product_option_id`, od.`name` FROM `" . $this->prefix . "product_option` po"
+				. " LEFT JOIN `" . $this->prefix . "option` o ON (po.`option_id` = o.`option_id`)"
+				. " LEFT JOIN `" . $this->prefix . "option_description` od ON (o.`option_id` = od.`option_id`)"
+				. " WHERE po.`product_id` = '" . $product_id . "' AND po.`required` = '1'"
+				. " AND od.`language_id` = '" . $this->language_id . "' ORDER BY o.`sort_order` ASC"
+		);
 
 		$missing = [];
 
@@ -91,7 +97,7 @@ final class Product {
 	}
 
 	/**
-	 * The product as a line of Cart::getProducts() with the quantity and options chosen, or null when the store does not sell it.
+	 * The product as a Cart::getProducts() line with the quantity and options chosen, or null if it is not sold.
 	 *
 	 * @param int $product_id
 	 * @param int $quantity
@@ -99,7 +105,11 @@ final class Product {
 	 * @return array<string, mixed>|null
 	 */
 	public function getProduct(int $product_id, int $quantity, array $options): ?array {
-		$product = $this->getSoldProduct($product_id, 'p.`product_id`, p.`model`, p.`shipping`, p.`price`, p.`weight`, p.`weight_class_id`, p.`length`, p.`width`, p.`height`, p.`length_class_id`, p.`minimum`');
+		$product = $this->getSoldProduct(
+			$product_id,
+			'p.`product_id`, p.`model`, p.`shipping`, p.`price`, p.`weight`, p.`weight_class_id`, p.`length`,'
+				. ' p.`width`, p.`height`, p.`length_class_id`, p.`minimum`'
+		);
 
 		if (!$product) {
 			return null;
@@ -134,7 +144,14 @@ final class Product {
 	 * @return array<string, mixed>
 	 */
 	private function getSoldProduct(int $product_id, string $columns): array {
-		return $this->db->query("SELECT " . $columns . " FROM `" . $this->prefix . "product_to_store` p2s LEFT JOIN `" . $this->prefix . "product` p ON (p2s.`product_id` = p.`product_id`) LEFT JOIN `" . $this->prefix . "product_description` pd ON (p.`product_id` = pd.`product_id`) WHERE p2s.`store_id` = '" . $this->store_id . "' AND p2s.`product_id` = '" . $product_id . "' AND pd.`language_id` = '" . $this->language_id . "' AND p.`date_available` <= NOW() AND p.`status` = '1'")->row;
+		return $this->db->query(
+			"SELECT " . $columns . " FROM `" . $this->prefix . "product_to_store` p2s"
+				. " LEFT JOIN `" . $this->prefix . "product` p ON (p2s.`product_id` = p.`product_id`)"
+				. " LEFT JOIN `" . $this->prefix . "product_description` pd ON (p.`product_id` = pd.`product_id`)"
+				. " WHERE p2s.`store_id` = '" . $this->store_id . "' AND p2s.`product_id` = '" . $product_id . "'"
+				. " AND pd.`language_id` = '" . $this->language_id . "'"
+				. " AND p.`date_available` <= NOW() AND p.`status` = '1'"
+		)->row;
 	}
 
 	/**
@@ -144,15 +161,24 @@ final class Product {
 	 * @return float
 	 */
 	private function getPrice(int $product_id, int $quantity, float $price): float {
-		$dates = "((`date_start` = '0000-00-00' OR `date_start` < NOW()) AND (`date_end` = '0000-00-00' OR `date_end` > NOW()))";
+		$dates = "((`date_start` = '0000-00-00' OR `date_start` < NOW())"
+			. " AND (`date_end` = '0000-00-00' OR `date_end` > NOW()))";
 
-		$discount = $this->db->query("SELECT `price` FROM `" . $this->prefix . "product_discount` WHERE `product_id` = '" . $product_id . "' AND `customer_group_id` = '" . $this->customer_group_id . "' AND `quantity` <= '" . $quantity . "' AND " . $dates . " ORDER BY `quantity` DESC, `priority` ASC, `price` ASC LIMIT 1");
+		$discount = $this->db->query(
+			"SELECT `price` FROM `" . $this->prefix . "product_discount` WHERE `product_id` = '" . $product_id . "'"
+				. " AND `customer_group_id` = '" . $this->customer_group_id . "' AND `quantity` <= '" . $quantity . "'"
+				. " AND " . $dates . " ORDER BY `quantity` DESC, `priority` ASC, `price` ASC LIMIT 1"
+		);
 
 		if ($discount->num_rows) {
 			$price = (float)$discount->row['price'];
 		}
 
-		$special = $this->db->query("SELECT `price` FROM `" . $this->prefix . "product_special` WHERE `product_id` = '" . $product_id . "' AND `customer_group_id` = '" . $this->customer_group_id . "' AND " . $dates . " ORDER BY `priority` ASC, `price` ASC LIMIT 1");
+		$special = $this->db->query(
+			"SELECT `price` FROM `" . $this->prefix . "product_special` WHERE `product_id` = '" . $product_id . "'"
+				. " AND `customer_group_id` = '" . $this->customer_group_id . "' AND " . $dates
+				. " ORDER BY `priority` ASC, `price` ASC LIMIT 1"
+		);
 
 		if ($special->num_rows) {
 			$price = (float)$special->row['price'];
@@ -181,7 +207,15 @@ final class Product {
 			return [0.0, 0.0];
 		}
 
-		$query = $this->db->query("SELECT pov.`product_option_id`, pov.`product_option_value_id`, pov.`price`, pov.`price_prefix`, pov.`weight`, pov.`weight_prefix`, o.`type` FROM `" . $this->prefix . "product_option_value` pov LEFT JOIN `" . $this->prefix . "product_option` po ON (pov.`product_option_id` = po.`product_option_id`) LEFT JOIN `" . $this->prefix . "option` o ON (po.`option_id` = o.`option_id`) WHERE pov.`product_id` = '" . $product_id . "' AND pov.`product_option_value_id` IN (" . implode(',', $value_ids) . ")");
+		$query = $this->db->query(
+			"SELECT pov.`product_option_id`, pov.`product_option_value_id`, pov.`price`, pov.`price_prefix`,"
+				. " pov.`weight`, pov.`weight_prefix`, o.`type` FROM `" . $this->prefix . "product_option_value` pov"
+				. " LEFT JOIN `" . $this->prefix . "product_option` po"
+				. " ON (pov.`product_option_id` = po.`product_option_id`)"
+				. " LEFT JOIN `" . $this->prefix . "option` o ON (po.`option_id` = o.`option_id`)"
+				. " WHERE pov.`product_id` = '" . $product_id . "'"
+				. " AND pov.`product_option_value_id` IN (" . implode(',', $value_ids) . ")"
+		);
 
 		$price = 0.0;
 		$weight = 0.0;

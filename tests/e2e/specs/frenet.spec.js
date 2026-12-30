@@ -14,6 +14,7 @@ const CUSTOMER = { firstname: 'Cliente', lastname: 'Rastreio', email: 'rastreio@
 const AFFILIATE = 'E2EAFFILIATE';
 const CODE = 'AA123456789BR';
 const LINK = 'https://rastreio.frenet.com.br/COR/AA123456789BR';
+const QUERY_LINK = 'https://rastreio.frenet.com.br/rastreio?codigo=AA123456789BR&transportadora=JAD';
 const NEW_CODE = 'BB987654321BR';
 const ORDER_SCRIPT = 'frenet-e2e-order.php';
 const SIMULATOR_OFF = 'With the simulator disabled, the product page doesn\'t estimate shipping and shows nothing to the buyer. Shipping is still quoted in the cart and at checkout.';
@@ -311,6 +312,19 @@ const tracking = async (page, browser, token, testInfo) => {
 		await shop.screenshot({ path: testInfo.outputPath('tracking-account.png'), fullPage: true });
 	});
 
+	await test.step('A link with a query keeps its ampersands in getOrder(), the history, My account and a second save', async () => {
+		await expect(await saveTracking(page, CODE, QUERY_LINK)).toHaveClass(/alert-success/);
+		await expect(page.locator('#history')).toContainText(`Tracking link: ${QUERY_LINK}`);
+		expect((await orderData(page, 'admin', orderId)).last_history.comment, 'the history and its e-mail keep the ampersand').toBe(`Frenet tracking code: ${CODE}\nTracking link: ${QUERY_LINK}`);
+		await expectTracking(page, orderId, CODE, QUERY_LINK);
+		await openAdminOrder(page, token, orderId);
+		await expect(page.locator('#input-frenet-tracking-url')).toHaveValue(QUERY_LINK);
+		await expect(await saveTracking(page, CODE, QUERY_LINK)).toHaveClass(/alert-success/);
+		await expectTracking(page, orderId, CODE, QUERY_LINK);
+		await expectAccountTracking(shop, orderId, CODE, QUERY_LINK);
+		await expect(await saveTracking(page, CODE, LINK)).toHaveClass(/alert-success/);
+	});
+
 	await test.step('Scenarios 3 and 7: changing to a code without a link empties the link', async () => {
 		await expect(await saveTracking(page, NEW_CODE, '')).toHaveClass(/alert-success/);
 		await expectTracking(page, orderId, NEW_CODE, '');
@@ -464,7 +478,7 @@ const trackingAfterUpgrade = async (page, token, testInfo) => {
 	expect(data.order.frenet_tracking_code).toBe(CODE);
 	expect(data.order.frenet_tracking_url).toBe(LINK);
 	expect(data.table).toBe(true);
-	expect(data.tracking_events).toBe(6);
+	expect(data.tracking_events).toBe(7);
 };
 
 const checkOrder = async (page, token, title, testInfo) => {

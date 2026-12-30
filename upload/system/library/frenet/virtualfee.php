@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Frenet;
 
 /**
- * Virtual products fee of a cart: the fixed fee of the settings, charged once when the cart has a product that is not shipped.
+ * Virtual products fee of a cart: the fixed fee of the settings, charged once when a cart product is not shipped.
  */
 final class VirtualFee {
 	/**
@@ -20,7 +20,7 @@ final class VirtualFee {
 	}
 
 	/**
-	 * Fee charged on the cart: 0 when the fee is off, no product is virtual or shipped products go without a Frenet rate.
+	 * Fee charged on the cart: 0 when the fee is off, no product is virtual or shipped ones go without a Frenet rate.
 	 *
 	 * @param array<int|string, array<string, mixed>> $products
 	 * @param mixed $shipping_method
@@ -41,7 +41,7 @@ final class VirtualFee {
 	}
 
 	/**
-	 * Name of the fee shown to the buyer: the one of the settings, or the default of the store language when it is blank.
+	 * Name of the fee shown to the buyer: the one of the settings, or the default of the store language if it is blank.
 	 *
 	 * @param string $default
 	 * @return string

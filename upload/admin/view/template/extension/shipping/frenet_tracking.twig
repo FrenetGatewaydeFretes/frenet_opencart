@@ -78,7 +78,7 @@ $('#button-frenet-tracking').on('click', function() {
 				url: panel.data('api'),
 				type: 'post',
 				dataType: 'json',
-				data: {order_status_id: json['order_status_id'], notify: notify, override: 1, append: 0, comment: json['comment']},
+				data: {frenet_tracking: 1, order_status_id: json['order_status_id'], notify: notify, override: 1, append: 0, comment: json['comment']},
 				success: function(history) {
 					if (history['error']) {
 						finish('warning', panel.data('error-history').replace('%s', history['error']));

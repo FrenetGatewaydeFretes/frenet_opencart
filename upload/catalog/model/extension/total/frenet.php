@@ -6,7 +6,7 @@ use Frenet\VirtualFee;
 
 class ModelExtensionTotalFrenet extends Model {
 	/**
-	 * Adds the virtual products fee in a line of its own, which a free shipping coupon does not discount as it discounts the shipping.
+	 * Adds the virtual products fee as its own line, which a free shipping coupon does not discount like shipping.
 	 *
 	 * @param array<string, mixed> $total
 	 * @return void
@@ -50,7 +50,7 @@ class ModelExtensionTotalFrenet extends Model {
 	}
 
 	/**
-	 * Adds the fee and its taxes to the tax and total lines that the core built before this total, at any of their positions.
+	 * Adds the fee and its taxes to the tax and total lines that the core built before this total, at any position.
 	 *
 	 * @param array<string, mixed> $total
 	 * @param float $fee
@@ -71,7 +71,12 @@ class ModelExtensionTotalFrenet extends Model {
 				$tax_amount += $amount;
 
 				if (in_array('tax', $earlier, true)) {
-					$total['totals'] = TotalLines::addTax($total['totals'], (string)$this->tax->getRateName($tax_rate_id), (float)$amount, $this->config->get('total_tax_sort_order'));
+					$total['totals'] = TotalLines::addTax(
+						$total['totals'],
+						(string)$this->tax->getRateName($tax_rate_id),
+						(float)$amount,
+						$this->config->get('total_tax_sort_order')
+					);
 					$total['total'] += $amount;
 				}
 			}
@@ -109,7 +114,7 @@ class ModelExtensionTotalFrenet extends Model {
 	}
 
 	/**
-	 * Whether the payment address of a cart without shipping, or the store address before the buyer gives one, is in the Frenet geo zone.
+	 * Whether the payment address of a cart without shipping, or the store address if none, is in the Frenet geo zone.
 	 *
 	 * @param int $geo_zone_id
 	 * @return bool

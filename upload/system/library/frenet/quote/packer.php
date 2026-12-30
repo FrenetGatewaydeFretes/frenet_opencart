@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace Frenet\Quote;
 
 /**
- * Splits the cart lines into packages up to a weight, filling each package in cart order before opening the next one, as the
- * Multi Quote of the Frenet module for Magento 2.
+ * Splits the cart lines into packages up to a weight, filling each package in cart order before opening the next
+ * one, as the Multi Quote of the Frenet module for Magento 2.
  */
 final class Packer {
 	/**
@@ -29,7 +29,10 @@ final class Packer {
 	public static function pack(array $items, float $max_weight): array {
 		foreach ($items as $item) {
 			if ($item->getWeight() > $max_weight) {
-				throw new Exception('one unit of ' . $item->getSku() . ' weighs ' . $item->getWeight() . ' kg, more than the package limit of ' . $max_weight . ' kg');
+				$message = 'one unit of ' . $item->getSku() . ' weighs ' . $item->getWeight()
+					. ' kg, more than the package limit of ' . $max_weight . ' kg';
+
+				throw new Exception($message);
 			}
 		}
 
@@ -53,7 +56,9 @@ final class Packer {
 			$per_package = intdiv($capacity, max($unit, 1));
 
 			if ($per_package < 1) {
-				throw new Exception('one unit of ' . $item->getSku() . ' does not fit a package of ' . $max_weight . ' kg');
+				$message = 'one unit of ' . $item->getSku() . ' does not fit a package of ' . $max_weight . ' kg';
+
+				throw new Exception($message);
 			}
 
 			$remaining = max(0, (int)floor(self::scale($max_weight - self::weigh($packages[count($packages) - 1]))));

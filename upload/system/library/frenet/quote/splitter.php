@@ -64,7 +64,10 @@ final class Splitter {
 		try {
 			$packages = Packer::pack($request->getItems(), $this->max_weight);
 		} catch (Exception $exception) {
-			$this->report('Cart of ' . round($weight, 6) . ' kg quoted whole, without Correios split in packages: ' . $exception->getMessage());
+			$this->report(
+				'Cart of ' . round($weight, 6) . ' kg quoted whole, without Correios split in packages: '
+					. $exception->getMessage()
+			);
 
 			return $this->api->quote($request);
 		}
@@ -79,7 +82,10 @@ final class Splitter {
 			$requests[$index + 1] = $request->withItems($items);
 		}
 
-		$this->log->debug('Cart of ' . round($weight, 6) . ' kg quoted in ' . count($packages) . ' packages of up to ' . $this->max_weight . ' kg');
+		$this->log->debug(
+			'Cart of ' . round($weight, 6) . ' kg quoted in ' . count($packages) . ' packages of up to '
+				. $this->max_weight . ' kg'
+		);
 
 		$results = $this->api->quoteAll($requests);
 
@@ -115,7 +121,8 @@ final class Splitter {
 		}
 
 		if ($packages) {
-			$parts[] = (count($packages) > 1 ? 'Packages ' : 'Package ') . implode(', ', $packages) . ' could not be quoted, Correios left out';
+			$parts[] = (count($packages) > 1 ? 'Packages ' : 'Package ') . implode(', ', $packages)
+				. ' could not be quoted, Correios left out';
 		}
 
 		return implode('; ', $parts) . ': ' . $failure->getMessage();

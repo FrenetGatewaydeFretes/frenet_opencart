@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace Frenet\Simulator;
 
 /**
- * Finds the IP of the visitor, also when the store is behind Cloudflare or behind a proxy of its own network, such as a load
- * balancer, where every request comes from the same address.
+ * Finds the IP of the visitor, also when the store is behind Cloudflare or behind a proxy of its own network, such as
+ * a load balancer, where every request comes from the same address.
  */
 final class ClientIp {
 	/**
@@ -62,8 +62,9 @@ final class ClientIp {
 	];
 
 	/**
-	 * The IP of the visitor: behind a proxy of the store network, the last address of X-Forwarded-For outside that network,
-	 * which the proxy itself added, and from a Cloudflare address, the IP Cloudflare sends in CF-Connecting-IP.
+	 * The IP of the visitor: behind a proxy of the store network, the last address of X-Forwarded-For outside that
+	 * network, which the proxy itself added, and from a Cloudflare address, the IP Cloudflare sends in
+	 * CF-Connecting-IP.
 	 *
 	 * @param array<string, mixed> $server
 	 * @return string
@@ -77,7 +78,11 @@ final class ClientIp {
 
 		$visitor = $server[self::CLOUDFLARE_HEADER] ?? '';
 
-		if (is_string($visitor) && filter_var($visitor, FILTER_VALIDATE_IP) && self::inRanges($peer, self::CLOUDFLARE_RANGES)) {
+		if (
+			is_string($visitor)
+			&& filter_var($visitor, FILTER_VALIDATE_IP)
+			&& self::inRanges($peer, self::CLOUDFLARE_RANGES)
+		) {
 			return $visitor;
 		}
 

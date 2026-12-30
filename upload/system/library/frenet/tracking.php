@@ -43,6 +43,31 @@ final class Tracking {
 	public const ERROR_URL_WITHOUT_CODE = 'error_tracking_url_without_code';
 
 	/**
+	 * Text posted in a field without the HTML escaping the core request adds, trimmed, and empty when it is not text.
+	 *
+	 * @param mixed $value
+	 * @return string
+	 */
+	public static function fromPost($value): string {
+		return is_string($value) ? trim(html_entity_decode($value, ENT_QUOTES, 'UTF-8')) : '';
+	}
+
+	/**
+	 * Comment with the HTML escaping the core request added to the saved link undone, so the link works in the e-mail.
+	 *
+	 * @param string $comment
+	 * @param string $url
+	 * @return string
+	 */
+	public static function restoreUrl(string $comment, string $url): string {
+		if (!self::isUrl($url)) {
+			return $comment;
+		}
+
+		return str_replace(htmlspecialchars($url, ENT_COMPAT, 'UTF-8'), $url, $comment);
+	}
+
+	/**
 	 * Language keys of the errors in the typed code and link, by field, empty when both can be saved.
 	 *
 	 * @param string $code
@@ -78,7 +103,11 @@ final class Tracking {
 	 * @return bool
 	 */
 	public static function isUrl(string $url): bool {
-		if (strlen($url) > self::URL_MAX_LENGTH || strncasecmp($url, 'https://', 8) !== 0 || preg_match('/[\s"\'<>\\\\`]/', $url)) {
+		if (
+			strlen($url) > self::URL_MAX_LENGTH
+			|| strncasecmp($url, 'https://', 8) !== 0
+			|| preg_match('/[\s"\'<>\\\\`]/', $url)
+		) {
 			return false;
 		}
 

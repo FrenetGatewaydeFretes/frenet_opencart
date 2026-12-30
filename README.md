@@ -134,7 +134,7 @@ Regras:
 * **Código:** só letras e números, sem espaços, até 50 caracteres. Exemplo: `AA123456789BR`.
 * **Link:** opcional, precisa começar com `https://` e ter até 255 caracteres. Só pode ser salvo com um código.
 * **Para trocar**, edite os campos e salve de novo. **Para remover**, apague o código e salve: o código e o link são removidos.
-* Cada vez que o rastreio é salvo, o histórico do pedido recebe o código (e o link), ou o aviso de que ele foi removido, no idioma do pedido. A situação do pedido não muda, nem por uma extensão antifraude ativa.
+* Cada vez que o rastreio é salvo, o histórico do pedido recebe o código (e o link), ou o aviso de que ele foi removido, no idioma do pedido. O link vai para o histórico e para o e-mail ao cliente como foi digitado, mesmo com `&` no endereço. A situação do pedido não muda, nem por uma extensão antifraude ativa.
 * O painel aparece nos pedidos com forma de entrega. Num pedido sem entrega, como o só com produtos sem envio, ele só aparece se o pedido já tiver um código, para que o código possa ser removido.
 * Só quem tem permissão de **modificar** pedidos (**Vendas → Pedidos**) salva o rastreio. Quem só tem acesso vê os campos sem poder editar.
 * O cliente vê o código, com o link **Acompanhar a entrega** quando houver, em **Minha conta → Histórico de pedidos**, ao abrir o pedido.

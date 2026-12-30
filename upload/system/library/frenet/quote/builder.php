@@ -78,14 +78,22 @@ class Builder {
 
 		foreach ($this->filterShipped($products) as $product) {
 			$quantity = (int)$product['quantity'];
-			$details = $catalog[(int)$product['product_id']] ?? ['sku' => $this->decode($product['model'] ?? ''), 'category' => ''];
-			$weight = $this->toKilograms((float)$product['weight'] / $quantity, $product['weight_class_id'], $weight_class_id);
+			$details = $catalog[(int)$product['product_id']]
+				?? ['sku' => $this->decode($product['model'] ?? ''), 'category' => ''];
+			$weight = $this->toKilograms(
+				(float)$product['weight'] / $quantity,
+				$product['weight_class_id'],
+				$weight_class_id
+			);
+			$length = $this->toCentimetres($product['length'], $product['length_class_id'], $length_class_id);
+			$height = $this->toCentimetres($product['height'], $product['length_class_id'], $length_class_id);
+			$width = $this->toCentimetres($product['width'], $product['length_class_id'], $length_class_id);
 
 			$items[] = new Item(
 				$weight > 0 ? $weight : $default_weight,
-				$this->atLeast($this->toCentimetres($product['length'], $product['length_class_id'], $length_class_id), $minimum_length),
-				$this->atLeast($this->toCentimetres($product['height'], $product['length_class_id'], $length_class_id), $minimum_height),
-				$this->atLeast($this->toCentimetres($product['width'], $product['length_class_id'], $length_class_id), $minimum_width),
+				$this->atLeast($length, $minimum_length),
+				$this->atLeast($height, $minimum_height),
+				$this->atLeast($width, $minimum_width),
 				min($quantity, $max_quantity),
 				$details['sku'],
 				$details['category'],

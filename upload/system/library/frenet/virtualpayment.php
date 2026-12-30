@@ -8,12 +8,12 @@ namespace Frenet;
  */
 final class VirtualPayment {
 	/**
-	 * Core payment methods that never take such an order with the fee: cash on delivery needs a shipped product and free checkout a zero total.
+	 * Core payment methods that never take such an order: cash on delivery needs shipping, free checkout a zero total.
 	 */
 	public const UNAVAILABLE = ['cod', 'free_checkout'];
 
 	/**
-	 * Whether one of the enabled payment methods can take an order of products without shipping that costs more than zero.
+	 * Whether an enabled payment method can take an order of products without shipping that costs more than zero.
 	 *
 	 * @param string[] $enabled
 	 * @return bool
@@ -23,7 +23,7 @@ final class VirtualPayment {
 	}
 
 	/**
-	 * Admin warning when none of the enabled payment methods takes these orders, with the enabled ones in its %s, or an empty string.
+	 * Admin warning if no enabled payment method takes these orders, with the enabled ones in its %s, or empty string.
 	 *
 	 * @param array<string, string> $payments
 	 * @param string $warning
