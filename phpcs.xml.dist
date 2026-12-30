@@ -1,12 +1,21 @@
 <?xml version="1.0"?>
 <ruleset name="Frenet OpenCart 3">
-    <description>Keeps the extension runnable on every PHP version OpenCart 3 stores use, from 7.1 to 8.5.</description>
+    <description>Keeps the extension runnable on every PHP version OpenCart 3 stores use, from 7.1 to 8.5, with lines up to 120 columns.</description>
 
     <file>upload</file>
     <arg name="extensions" value="php"/>
     <arg name="colors"/>
     <arg value="sp"/>
+    <arg name="tab-width" value="4"/>
 
     <config name="testVersion" value="7.1-"/>
     <rule ref="PHPCompatibility"/>
+
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="120"/>
+            <property name="absoluteLineLimit" value="120"/>
+        </properties>
+        <exclude-pattern>*/language/*</exclude-pattern>
+    </rule>
 </ruleset>
