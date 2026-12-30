@@ -23,7 +23,11 @@ class ControllerExtensionTotalFrenet extends Controller {
 
 			$this->session->data['success'] = $this->language->get('text_success');
 
-			$this->response->redirect($this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=total', true));
+			$this->response->redirect($this->url->link(
+				'marketplace/extension',
+				'user_token=' . $this->session->data['user_token'] . '&type=total',
+				true
+			));
 		}
 
 		$data['error_warning'] = $this->error['warning'] ?? '';
@@ -37,28 +41,53 @@ class ControllerExtensionTotalFrenet extends Controller {
 
 		$data['breadcrumbs'][] = [
 			'text' => $this->language->get('text_extension'),
-			'href' => $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=total', true)
+			'href' => $this->url->link(
+				'marketplace/extension',
+				'user_token=' . $this->session->data['user_token'] . '&type=total',
+				true
+			)
 		];
 
 		$data['breadcrumbs'][] = [
 			'text' => $this->language->get('heading_title'),
-			'href' => $this->url->link('extension/total/frenet', 'user_token=' . $this->session->data['user_token'], true)
+			'href' => $this->url->link(
+				'extension/total/frenet',
+				'user_token=' . $this->session->data['user_token'],
+				true
+			)
 		];
 
-		$data['action'] = $this->url->link('extension/total/frenet', 'user_token=' . $this->session->data['user_token'], true);
+		$data['action'] = $this->url->link(
+			'extension/total/frenet',
+			'user_token=' . $this->session->data['user_token'],
+			true
+		);
 
-		$data['cancel'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=total', true);
+		$data['cancel'] = $this->url->link(
+			'marketplace/extension',
+			'user_token=' . $this->session->data['user_token'] . '&type=total',
+			true
+		);
 
-		$data['shipping_settings'] = $this->url->link('extension/shipping/frenet', 'user_token=' . $this->session->data['user_token'], true);
+		$data['shipping_settings'] = $this->url->link(
+			'extension/shipping/frenet',
+			'user_token=' . $this->session->data['user_token'],
+			true
+		);
 
-		$data['total_frenet_sort_order'] = $this->request->post['total_frenet_sort_order'] ?? $this->config->get('total_frenet_sort_order');
+		$data['total_frenet_sort_order'] = $this->request->post['total_frenet_sort_order']
+			?? $this->config->get('total_frenet_sort_order');
 
 		$data['virtual_payment_warning'] = '';
 
 		if ((new FrenetConfig($this->config))->getVirtualFee() > 0) {
 			$this->load->model('extension/shipping/frenet');
 
-			$data['virtual_payment_warning'] = VirtualPayment::getWarning($this->model_extension_shipping_frenet->getEnabledPayments(), $this->language->get('text_virtual_payment'), $this->language->get('text_virtual_payment_enabled'));
+			$data['virtual_payment_warning'] = VirtualPayment::getWarning(
+				$this->model_extension_shipping_frenet->getEnabledPayments(),
+				$this->language->get('text_virtual_payment'),
+				$this->language->get('text_virtual_payment_enabled')
+			);
 		}
 
 		$data['header'] = $this->load->controller('common/header');

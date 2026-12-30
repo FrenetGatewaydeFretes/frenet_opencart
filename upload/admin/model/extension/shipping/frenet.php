@@ -36,7 +36,7 @@ class ModelExtensionShippingFrenet extends Model {
 	}
 
 	/**
-	 * Names of the payment methods the checkout can offer, by code, in the admin language: installed, enabled and with their catalog model.
+	 * Names of checkout payment methods by code, in the admin language: installed, enabled and with a catalog model.
 	 *
 	 * @return array<string, string>
 	 */
@@ -46,7 +46,10 @@ class ModelExtensionShippingFrenet extends Model {
 		$payments = [];
 
 		foreach ($this->model_setting_extension->getInstalled('payment') as $code) {
-			if (!$this->config->get('payment_' . $code . '_status') || !is_file(DIR_CATALOG . 'model/extension/payment/' . $code . '.php')) {
+			if (
+				!$this->config->get('payment_' . $code . '_status')
+				|| !is_file(DIR_CATALOG . 'model/extension/payment/' . $code . '.php')
+			) {
 				continue;
 			}
 
@@ -62,13 +65,17 @@ class ModelExtensionShippingFrenet extends Model {
 	}
 
 	/**
-	 * Removes a route from the access and modify permissions of every user group, keeping groups without those lists intact.
+	 * Removes a route from the access and modify permissions of every user group, leaving groups without them intact.
 	 *
 	 * @param string $route
 	 * @return void
 	 */
 	public function removePermissions(string $route): void {
-		foreach ($this->db->query("SELECT `user_group_id`, `permission` FROM `" . DB_PREFIX . "user_group`")->rows as $user_group) {
+		$user_groups = $this->db->query(
+			"SELECT `user_group_id`, `permission` FROM `" . DB_PREFIX . "user_group`"
+		)->rows;
+
+		foreach ($user_groups as $user_group) {
 			$permission = json_decode((string)$user_group['permission'], true);
 
 			if (!is_array($permission)) {
@@ -78,14 +85,22 @@ class ModelExtensionShippingFrenet extends Model {
 			$changed = false;
 
 			foreach (['access', 'modify'] as $type) {
-				if (isset($permission[$type]) && is_array($permission[$type]) && in_array($route, $permission[$type], true)) {
+				if (
+					isset($permission[$type])
+					&& is_array($permission[$type])
+					&& in_array($route, $permission[$type], true)
+				) {
 					$permission[$type] = array_values(array_diff($permission[$type], [$route]));
 					$changed = true;
 				}
 			}
 
 			if ($changed) {
-				$this->db->query("UPDATE `" . DB_PREFIX . "user_group` SET `permission` = '" . $this->db->escape((string)json_encode($permission)) . "' WHERE `user_group_id` = '" . (int)$user_group['user_group_id'] . "'");
+				$this->db->query(
+					"UPDATE `" . DB_PREFIX . "user_group`"
+						. " SET `permission` = '" . $this->db->escape((string)json_encode($permission)) . "'"
+						. " WHERE `user_group_id` = '" . (int)$user_group['user_group_id'] . "'"
+				);
 			}
 		}
 	}
