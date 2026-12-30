@@ -57,7 +57,10 @@ class ControllerExtensionShippingFrenet extends Controller {
 
 		$this->config->set('template_cache', false);
 
-		$simulator = $this->load->view('extension/shipping/frenet_simulator', ['autofill' => $this->customer->isLogged()]);
+		$simulator = $this->load->view(
+			'extension/shipping/frenet_simulator',
+			['autofill' => $this->customer->isLogged()]
+		);
 
 		$this->config->set('template_cache', $template_cache);
 
@@ -116,7 +119,7 @@ class ControllerExtensionShippingFrenet extends Controller {
 	}
 
 	/**
-	 * Removes the tracking code and link of a deleted order, as the catalog/model/checkout/order/deleteOrder/after event.
+	 * Removes the tracking code and link of a deleted order, as the event after deleteOrder() of checkout/order.
 	 *
 	 * @param string $route
 	 * @param array<int, mixed> $args
@@ -133,7 +136,9 @@ class ControllerExtensionShippingFrenet extends Controller {
 		try {
 			(new TrackingStore($this->db, DB_PREFIX))->save($order_id, '', '');
 		} catch (\Throwable $exception) {
-			$this->createLog()->error('Tracking of deleted order ' . $order_id . ' could not be removed: ' . $exception->getMessage());
+			$this->createLog()->error(
+				'Tracking of deleted order ' . $order_id . ' could not be removed: ' . $exception->getMessage()
+			);
 		}
 	}
 
@@ -160,7 +165,9 @@ class ControllerExtensionShippingFrenet extends Controller {
 			return;
 		}
 
-		if (Origin::isForeign($this->request->server, [$this->config->get('config_url'), $this->config->get('config_ssl')])) {
+		$store_urls = [$this->config->get('config_url'), $this->config->get('config_ssl')];
+
+		if (Origin::isForeign($this->request->server, $store_urls)) {
 			$this->response->addHeader($this->getProtocol() . ' 403 Forbidden');
 
 			$this->respond(['error' => ['warning' => $this->language->get('error_unavailable')]]);
@@ -210,7 +217,9 @@ class ControllerExtensionShippingFrenet extends Controller {
 
 		$product_id = (int)($this->request->post['product_id'] ?? 0);
 		$quantity = (int)($this->request->post['quantity'] ?? 1);
-		$options = isset($this->request->post['option']) && is_array($this->request->post['option']) ? $this->request->post['option'] : [];
+		$options = isset($this->request->post['option']) && is_array($this->request->post['option'])
+			? $this->request->post['option']
+			: [];
 
 		if ($quantity < 1) {
 			return ['error' => ['quantity' => $this->language->get('error_simulator_quantity')]];
@@ -236,14 +245,21 @@ class ControllerExtensionShippingFrenet extends Controller {
 			$errors = [];
 
 			foreach ($missing as $product_option_id => $name) {
-				$errors[$product_option_id] = sprintf($this->language->get('error_simulator_option'), html_entity_decode($name, ENT_QUOTES, 'UTF-8'));
+				$errors[$product_option_id] = sprintf(
+					$this->language->get('error_simulator_option'),
+					html_entity_decode($name, ENT_QUOTES, 'UTF-8')
+				);
 			}
 
 			return ['error' => ['option' => $errors]];
 		}
 
 		if ($quantity < $product['minimum']) {
-			return ['error' => ['quantity' => sprintf($this->language->get('error_simulator_minimum'), $product['minimum'])]];
+			return [
+				'error' => [
+					'quantity' => sprintf($this->language->get('error_simulator_minimum'), $product['minimum'])
+				]
+			];
 		}
 
 		$this->load->model('extension/shipping/frenet');
@@ -286,10 +302,19 @@ class ControllerExtensionShippingFrenet extends Controller {
 		$this->tax->unsetRates();
 		$this->tax->setShippingAddress($address['country_id'], $address['zone_id']);
 
-		if (isset($this->session->data['payment_address']['country_id']) && isset($this->session->data['payment_address']['zone_id'])) {
-			$this->tax->setPaymentAddress($this->session->data['payment_address']['country_id'], $this->session->data['payment_address']['zone_id']);
+		if (
+			isset($this->session->data['payment_address']['country_id'])
+			&& isset($this->session->data['payment_address']['zone_id'])
+		) {
+			$this->tax->setPaymentAddress(
+				$this->session->data['payment_address']['country_id'],
+				$this->session->data['payment_address']['zone_id']
+			);
 		} elseif ($this->config->get('config_tax_default') == 'payment') {
-			$this->tax->setPaymentAddress($this->config->get('config_country_id'), $this->config->get('config_zone_id'));
+			$this->tax->setPaymentAddress(
+				$this->config->get('config_country_id'),
+				$this->config->get('config_zone_id')
+			);
 		}
 
 		$this->tax->setStoreAddress($this->config->get('config_country_id'), $this->config->get('config_zone_id'));
@@ -323,7 +348,7 @@ class ControllerExtensionShippingFrenet extends Controller {
 	}
 
 	/**
-	 * Position after the order details table of the My account order page, or before its buttons when the theme changed it.
+	 * Position after the order details table of the My account order page, or before its buttons in a changed theme.
 	 *
 	 * @param string $output
 	 * @return false|int
@@ -349,7 +374,9 @@ class ControllerExtensionShippingFrenet extends Controller {
 		try {
 			return (new TrackingStore($this->db, DB_PREFIX))->find($order_id);
 		} catch (\Throwable $exception) {
-			$this->createLog()->error('Tracking of order ' . $order_id . ' could not be read: ' . $exception->getMessage());
+			$this->createLog()->error(
+				'Tracking of order ' . $order_id . ' could not be read: ' . $exception->getMessage()
+			);
 
 			return [];
 		}
@@ -364,6 +391,12 @@ class ControllerExtensionShippingFrenet extends Controller {
 	}
 
 	private function createProduct(): Product {
-		return new Product($this->db, DB_PREFIX, (int)$this->config->get('config_store_id'), (int)$this->config->get('config_language_id'), (int)$this->config->get('config_customer_group_id'));
+		return new Product(
+			$this->db,
+			DB_PREFIX,
+			(int)$this->config->get('config_store_id'),
+			(int)$this->config->get('config_language_id'),
+			(int)$this->config->get('config_customer_group_id')
+		);
 	}
 }

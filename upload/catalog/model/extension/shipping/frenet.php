@@ -29,7 +29,7 @@ class ModelExtensionShippingFrenet extends Model {
 	}
 
 	/**
-	 * Quotes the page product alone as the cart would, adding sent_quotes, the Frenet requests the simulator limit counts.
+	 * Quotes the page product alone as the cart would, adding sent_quotes, the Frenet requests the simulator counts.
 	 *
 	 * @param array<string, mixed> $address
 	 * @param array<string, mixed> $product
@@ -44,7 +44,7 @@ class ModelExtensionShippingFrenet extends Model {
 	}
 
 	/**
-	 * Shipping address of a Brazilian postcode with the country and state of the store, as the cart shipping estimate builds it.
+	 * Shipping address of a Brazilian postcode with the country and state of the store, as the cart estimate builds it.
 	 *
 	 * @param string $postcode
 	 * @param string $state
@@ -55,7 +55,13 @@ class ModelExtensionShippingFrenet extends Model {
 		$this->load->model('localisation/zone');
 
 		$country = $this->findRow($this->model_localisation_country->getCountries(), 'iso_code_2', 'BR');
-		$zone = $country ? $this->findRow($this->model_localisation_zone->getZonesByCountryId($country['country_id']), 'code', $state) : [];
+		$zone = $country
+			? $this->findRow(
+				$this->model_localisation_zone->getZonesByCountryId($country['country_id']),
+				'code',
+				$state
+			)
+			: [];
 
 		return [
 			'firstname'      => '',
@@ -91,9 +97,15 @@ class ModelExtensionShippingFrenet extends Model {
 
 		if ($geo_zone_id && !$geo_zone->contains($geo_zone_id, $address)) {
 			if ($geo_zone->exists($geo_zone_id)) {
-				$log->debug('Quote skipped: the address is outside the Frenet geo zone', ['country_id' => $address['country_id'] ?? 0, 'zone_id' => $address['zone_id'] ?? 0]);
+				$log->debug(
+					'Quote skipped: the address is outside the Frenet geo zone',
+					['country_id' => $address['country_id'] ?? 0, 'zone_id' => $address['zone_id'] ?? 0]
+				);
 			} else {
-				$log->error('Quote skipped: the geo zone ' . $geo_zone_id . ' chosen for Frenet no longer exists, choose another one in the settings');
+				$log->error(
+					'Quote skipped: the geo zone ' . $geo_zone_id
+						. ' chosen for Frenet no longer exists, choose another one in the settings'
+				);
 			}
 
 			return [];
@@ -108,7 +120,10 @@ class ModelExtensionShippingFrenet extends Model {
 		$this->load->language('extension/shipping/frenet');
 
 		if (!Postcode::isQuotable((string)($address['postcode'] ?? ''), (string)($address['iso_code_2'] ?? ''))) {
-			$log->debug('Quote skipped: the address has no valid postcode', ['postcode' => $address['postcode'] ?? '', 'country' => $address['iso_code_2'] ?? '']);
+			$log->debug(
+				'Quote skipped: the address has no valid postcode',
+				['postcode' => $address['postcode'] ?? '', 'country' => $address['iso_code_2'] ?? '']
+			);
 
 			return $this->method($config, [], $this->language->get('error_postcode'));
 		}
@@ -116,9 +131,16 @@ class ModelExtensionShippingFrenet extends Model {
 		$builder = new Builder($config, $this->weight, $this->length, VERSION);
 
 		try {
-			$catalog = (new Catalog($this->db, DB_PREFIX, (int)$this->config->get('config_language_id'), (int)$this->config->get('config_store_id')))->getProducts(array_column($builder->filterShipped($products), 'product_id'));
+			$catalog = (new Catalog(
+				$this->db,
+				DB_PREFIX,
+				(int)$this->config->get('config_language_id'),
+				(int)$this->config->get('config_store_id')
+			))->getProducts(array_column($builder->filterShipped($products), 'product_id'));
 		} catch (\Throwable $exception) {
-			$log->error('SKU and categories could not be read, quoting with the model only: ' . $exception->getMessage());
+			$log->error(
+				'SKU and categories could not be read, quoting with the model only: ' . $exception->getMessage()
+			);
 			$catalog = [];
 		}
 
@@ -130,10 +152,20 @@ class ModelExtensionShippingFrenet extends Model {
 			return [];
 		}
 
-		$api = new Api(new Client(), new QuoteCache($this->cache, !$simulation || $this->config->get('cache_engine') !== self::FILE_CACHE), $log, $config->getToken(), VERSION, $config->getTimeout(), $simulation ? self::SIMULATION_ATTEMPTS : $config->getAttempts());
+		$api = new Api(
+			new Client(),
+			new QuoteCache($this->cache, !$simulation || $this->config->get('cache_engine') !== self::FILE_CACHE),
+			$log,
+			$config->getToken(),
+			VERSION,
+			$config->getTimeout(),
+			$simulation ? self::SIMULATION_ATTEMPTS : $config->getAttempts()
+		);
 
 		try {
-			$result = $config->isPackageSplitEnabled() ? (new Splitter($api, $log, $config->getPackageMaxWeight(), $simulation))->quote($request) : $api->quote($request);
+			$result = $config->isPackageSplitEnabled()
+				? (new Splitter($api, $log, $config->getPackageMaxWeight(), $simulation))->quote($request)
+				: $api->quote($request);
 		} catch (\Throwable $exception) {
 			$log->error('Quote failed: ' . $exception->getMessage(), ['request' => $request->toArray()]);
 
@@ -143,16 +175,28 @@ class ModelExtensionShippingFrenet extends Model {
 		}
 
 		if ($result->getErrors()) {
-			$this->logAnswer($log, $simulation, 'Services with an error were left out of the quote', ['services' => $result->getErrors(), 'request' => $request->toArray()]);
+			$this->logAnswer(
+				$log,
+				$simulation,
+				'Services with an error were left out of the quote',
+				['services' => $result->getErrors(), 'request' => $request->toArray()]
+			);
 		}
 
 		if (!$result->getServices()) {
-			$this->logAnswer($log, $simulation, 'Quote returned no service' . ($result->getMessage() !== '' ? ': ' . $result->getMessage() : ''), ['request' => $request->toArray()]);
+			$this->logAnswer(
+				$log,
+				$simulation,
+				'Quote returned no service' . ($result->getMessage() !== '' ? ': ' . $result->getMessage() : ''),
+				['request' => $request->toArray()]
+			);
 
 			return $this->method($config, [], $this->language->get('error_no_services'));
 		}
 
-		$template = $config->isDeliveryTimeShown() ? ($config->getDeliveryTimeMessage() ?: $this->language->get('text_delivery_time')) : '';
+		$template = $config->isDeliveryTimeShown()
+			? ($config->getDeliveryTimeMessage() ?: $this->language->get('text_delivery_time'))
+			: '';
 
 		$quote_data = [];
 
@@ -172,7 +216,7 @@ class ModelExtensionShippingFrenet extends Model {
 	}
 
 	/**
-	 * Logs a problem of the API answer as an error at checkout and only in debug for the simulator, which buyers call far more.
+	 * Logs a problem of the API answer as an error at checkout and only in debug for the simulator, called far more.
 	 *
 	 * @param FrenetLog $log
 	 * @param bool $simulation
@@ -194,7 +238,10 @@ class ModelExtensionShippingFrenet extends Model {
 	 * @return string
 	 */
 	private function formatPrice(FrenetConfig $config, float $amount): string {
-		return $this->currency->format($this->tax->calculate($amount, $config->getTaxClassId(), $this->config->get('config_tax')), $this->session->data['currency']);
+		return $this->currency->format(
+			$this->tax->calculate($amount, $config->getTaxClassId(), $this->config->get('config_tax')),
+			$this->session->data['currency']
+		);
 	}
 
 	/**

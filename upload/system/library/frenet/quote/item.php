@@ -57,7 +57,16 @@ class Item {
 	 * @param string $category
 	 * @param float $value
 	 */
-	public function __construct(float $weight, float $length, float $height, float $width, int $quantity, string $sku, string $category, float $value = 0.0) {
+	public function __construct(
+		float $weight,
+		float $length,
+		float $height,
+		float $width,
+		int $quantity,
+		string $sku,
+		string $category,
+		float $value = 0.0
+	) {
 		$this->weight = $weight;
 		$this->length = $length;
 		$this->height = $height;

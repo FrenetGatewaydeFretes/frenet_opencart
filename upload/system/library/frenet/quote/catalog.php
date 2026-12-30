@@ -60,22 +60,44 @@ class Catalog {
 
 		$products = [];
 
-		foreach ($this->db->query("SELECT `product_id`, `sku`, `model` FROM `" . $this->prefix . "product` WHERE `product_id` IN (" . $ids . ")")->rows as $row) {
+		$product_query = "SELECT `product_id`, `sku`, `model` FROM `" . $this->prefix . "product`"
+			. " WHERE `product_id` IN (" . $ids . ")";
+
+		foreach ($this->db->query($product_query)->rows as $row) {
 			$sku = $this->decode($row['sku']);
 
-			$products[(int)$row['product_id']] = ['sku' => $sku !== '' ? $sku : $this->decode($row['model']), 'categories' => []];
+			$products[(int)$row['product_id']] = [
+				'sku'        => $sku !== '' ? $sku : $this->decode($row['model']),
+				'categories' => []
+			];
 		}
 
-		foreach ($this->db->query("SELECT p2c.`product_id`, cd.`name` FROM `" . $this->prefix . "product_to_category` p2c INNER JOIN `" . $this->prefix . "category` c ON (c.`category_id` = p2c.`category_id` AND c.`status` = '1') INNER JOIN `" . $this->prefix . "category_to_store` c2s ON (c2s.`category_id` = p2c.`category_id` AND c2s.`store_id` = '" . $this->store_id . "') INNER JOIN `" . $this->prefix . "category_description` cd ON (cd.`category_id` = p2c.`category_id` AND cd.`language_id` = '" . $this->language_id . "') WHERE p2c.`product_id` IN (" . $ids . ") ORDER BY cd.`name`")->rows as $row) {
+		$category_query = "SELECT p2c.`product_id`, cd.`name` FROM `" . $this->prefix . "product_to_category` p2c"
+			. " INNER JOIN `" . $this->prefix . "category` c"
+			. " ON (c.`category_id` = p2c.`category_id` AND c.`status` = '1')"
+			. " INNER JOIN `" . $this->prefix . "category_to_store` c2s"
+			. " ON (c2s.`category_id` = p2c.`category_id` AND c2s.`store_id` = '" . $this->store_id . "')"
+			. " INNER JOIN `" . $this->prefix . "category_description` cd"
+			. " ON (cd.`category_id` = p2c.`category_id` AND cd.`language_id` = '" . $this->language_id . "')"
+			. " WHERE p2c.`product_id` IN (" . $ids . ") ORDER BY cd.`name`";
+
+		foreach ($this->db->query($category_query)->rows as $row) {
 			if (isset($products[(int)$row['product_id']])) {
-				$products[(int)$row['product_id']]['categories'][] = str_replace(self::CATEGORY_SEPARATOR, '/', $this->decode($row['name']));
+				$products[(int)$row['product_id']]['categories'][] = str_replace(
+					self::CATEGORY_SEPARATOR,
+					'/',
+					$this->decode($row['name'])
+				);
 			}
 		}
 
 		$details = [];
 
 		foreach ($products as $product_id => $product) {
-			$details[$product_id] = ['sku' => $product['sku'], 'category' => implode(self::CATEGORY_SEPARATOR, $product['categories'])];
+			$details[$product_id] = [
+				'sku'      => $product['sku'],
+				'category' => implode(self::CATEGORY_SEPARATOR, $product['categories'])
+			];
 		}
 
 		return $details;
