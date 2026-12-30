@@ -27,6 +27,10 @@ class ControllerExtensionShippingFrenet extends Controller {
 			'catalog/model/checkout/order/deleteOrder/after',
 			'extension/shipping/frenet/deleteTracking'
 		],
+		'frenet_tracking_history' => [
+			'catalog/controller/api/order/history/before',
+			'extension/shipping/frenet/restoreTrackingLink'
+		],
 		'frenet_tracking_admin_order' => [
 			'admin/model/sale/order/getOrder/after',
 			'extension/shipping/frenet/addTrackingToOrder'

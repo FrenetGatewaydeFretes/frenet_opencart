@@ -315,6 +315,7 @@ const tracking = async (page, browser, token, testInfo) => {
 	await test.step('A link with a query keeps its ampersands in getOrder(), the history, My account and a second save', async () => {
 		await expect(await saveTracking(page, CODE, QUERY_LINK)).toHaveClass(/alert-success/);
 		await expect(page.locator('#history')).toContainText(`Tracking link: ${QUERY_LINK}`);
+		expect((await orderData(page, 'admin', orderId)).last_history.comment, 'the history and its e-mail keep the ampersand').toBe(`Frenet tracking code: ${CODE}\nTracking link: ${QUERY_LINK}`);
 		await expectTracking(page, orderId, CODE, QUERY_LINK);
 		await openAdminOrder(page, token, orderId);
 		await expect(page.locator('#input-frenet-tracking-url')).toHaveValue(QUERY_LINK);
@@ -477,7 +478,7 @@ const trackingAfterUpgrade = async (page, token, testInfo) => {
 	expect(data.order.frenet_tracking_code).toBe(CODE);
 	expect(data.order.frenet_tracking_url).toBe(LINK);
 	expect(data.table).toBe(true);
-	expect(data.tracking_events).toBe(6);
+	expect(data.tracking_events).toBe(7);
 };
 
 const checkOrder = async (page, token, title, testInfo) => {

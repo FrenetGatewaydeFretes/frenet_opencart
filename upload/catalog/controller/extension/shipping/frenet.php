@@ -20,6 +20,8 @@ class ControllerExtensionShippingFrenet extends Controller {
 
 	private const ACCOUNT_BUTTONS = '<div class="buttons';
 
+	private const TRACKING_FIELD = 'frenet_tracking';
+
 	/**
 	 * @var int
 	 */
@@ -140,6 +142,26 @@ class ControllerExtensionShippingFrenet extends Controller {
 				'Tracking of deleted order ' . $order_id . ' could not be removed: ' . $exception->getMessage()
 			);
 		}
+	}
+
+	/**
+	 * Unescapes the saved link in the history the tracking panel adds, as the event before the api/order/history route.
+	 *
+	 * @param string $route
+	 * @param array<string, mixed> $data
+	 * @return void
+	 */
+	public function restoreTrackingLink(&$route = '', &$data = []): void {
+		$comment = $this->request->post['comment'] ?? null;
+
+		if (!isset($this->request->post[self::TRACKING_FIELD]) || !is_string($comment)) {
+			return;
+		}
+
+		$order_id = (int)($this->request->get['order_id'] ?? 0);
+		$tracking = $order_id > 0 ? $this->findTracking($order_id) : [];
+
+		$this->request->post['comment'] = Tracking::restoreUrl($comment, $tracking[Tracking::URL] ?? '');
 	}
 
 	public function postcode(): void {

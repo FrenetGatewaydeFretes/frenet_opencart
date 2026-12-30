@@ -53,6 +53,21 @@ final class Tracking {
 	}
 
 	/**
+	 * Comment with the HTML escaping the core request added to the saved link undone, so the link works in the e-mail.
+	 *
+	 * @param string $comment
+	 * @param string $url
+	 * @return string
+	 */
+	public static function restoreUrl(string $comment, string $url): string {
+		if (!self::isUrl($url)) {
+			return $comment;
+		}
+
+		return str_replace(htmlspecialchars($url, ENT_COMPAT, 'UTF-8'), $url, $comment);
+	}
+
+	/**
 	 * Language keys of the errors in the typed code and link, by field, empty when both can be saved.
 	 *
 	 * @param string $code

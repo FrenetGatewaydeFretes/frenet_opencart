@@ -62,6 +62,37 @@ final class TrackingTest extends TestCase {
 		self::assertSame(['url' => Tracking::ERROR_URL], Tracking::validate('AA123', Tracking::fromPost('https://rastreio.frenet.com.br/&quot;&gt;&lt;script&gt;')));
 	}
 
+	public function testRestoresTheSavedLinkInTheCommentEscapedByTheCoreRequest(): void {
+		$url = 'https://rastreio.frenet.com.br/rastreio?codigo=AA123456789BR&transportadora=JAD';
+		$comment = "Frenet tracking code: AA123456789BR\nTracking link: " . $url;
+
+		self::assertSame($comment, Tracking::restoreUrl(htmlspecialchars($comment, ENT_COMPAT, 'UTF-8'), $url));
+	}
+
+	public function testKeepsTheRestOfTheCommentEscaped(): void {
+		$url = 'https://rastreio.frenet.com.br/?a=1&b=2';
+		$comment = htmlspecialchars('<b>Tom & Jerry</b> ' . $url, ENT_COMPAT, 'UTF-8');
+
+		self::assertSame('&lt;b&gt;Tom &amp; Jerry&lt;/b&gt; ' . $url, Tracking::restoreUrl($comment, $url));
+	}
+
+	#[DataProvider('provideKeepsTheCommentWithoutAValidSavedLinkCases')]
+	public function testKeepsTheCommentWithoutAValidSavedLink(string $url): void {
+		$comment = htmlspecialchars('Tracking link: https://rastreio.frenet.com.br/?a=1&b=2 "x"', ENT_COMPAT, 'UTF-8');
+
+		self::assertSame($comment, Tracking::restoreUrl($comment, $url));
+	}
+
+	/**
+	 * @return iterable<string, array{0: string}>
+	 */
+	public static function provideKeepsTheCommentWithoutAValidSavedLinkCases(): iterable {
+		yield 'no saved link' => [''];
+		yield 'link with quotes' => ['https://rastreio.frenet.com.br/?a=1&b=2 "x"'];
+		yield 'link with tags' => ['https://rastreio.frenet.com.br/?a=<b>&b=2'];
+		yield 'other link' => ['https://rastreio.frenet.com.br/?c=1&d=2'];
+	}
+
 	#[DataProvider('provideAcceptsOnlyLettersAndNumbersUpToFiftyCharactersCases')]
 	public function testAcceptsOnlyLettersAndNumbersUpToFiftyCharacters(string $code, bool $valid): void {
 		self::assertSame($valid, Tracking::isCode($code));
